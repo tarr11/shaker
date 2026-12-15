@@ -5,6 +5,8 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
+    "build:web": "node web/build.mjs",
+    "test:web": "cargo build --locked -p shaker-web && node web/parity.mjs && node web/browser-test.mjs",
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "test": "node --test test/*.test.js",

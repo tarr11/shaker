@@ -1,5 +1,7 @@
 # Shaker
 
+[**Try Shaker in your browser**](https://douglastarr.com/shaker/) · [Build or embed the WebAssembly player](web/README.md)
+
 Shaker turns labeled 3D objects into sounds using physics. Use the
 [agent guide](docs/agents.md) to author, audition and export through **MCP,
 HTTP or Python**. Studio opens the same recipes for listening and editing.

@@ -8,6 +8,7 @@
 // the surface; much lower than `young` for wood across the grain and for corrugated card), restitution.
 // Loss factors are for objects as found (joints, paint, glaze), not laboratory specimens.
 export const MATERIALS={
+  brass:    {young:100e9,poisson:.34,density:8500,loss:.001,contactYoung:100e9,restitution:.55},
   steel:    {young:200e9,poisson:.29,density:7850,loss:.002, contactYoung:200e9,restitution:.6},
   aluminium:{young:70e9, poisson:.33,density:2700,loss:.002, contactYoung:70e9, restitution:.55},
   glass:    {young:70e9, poisson:.22,density:2500,loss:.0025, contactYoung:70e9, restitution:.6},

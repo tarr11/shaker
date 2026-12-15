@@ -7,16 +7,28 @@ description = "Physics core for Shaker: vibration modes of objects, contact, rad
 publish = false
 
 [dependencies]
-anyhow = "1.0.105"
+anyhow = { optional = true, version = "1.0.105" }
 base64 = "0.22"
-faer = "0.24"
-gltf = { version = "1.4.1", default-features = false, features = ["names", "utils"] }
-hound = "3.5.1"
-openusd = "0.9"
-openusd-schemas = { version = "0.9", features = ["geom"] }
+faer = { optional = true, version = "0.24" }
+gltf = { optional = true, version = "1.4.1", default-features = false, features = ["names", "utils"] }
+hound = { optional = true, version = "3.5.1" }
+openusd = { optional = true, version = "0.9" }
+openusd-schemas = { optional = true, version = "0.9", features = ["geom"] }
 rayon = "1"
 rustfft = "6.4.1"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
-tiny_http = "0.12.0"
-zip = { version = "4", default-features = false }
+tiny_http = { optional = true, version = "0.12.0" }
+zip = { optional = true, version = "4", default-features = false }
+
+[features]
+default = ["studio"]
+studio = ["dep:anyhow", "dep:faer", "dep:gltf", "dep:hound", "dep:openusd", "dep:openusd-schemas", "dep:tiny_http", "dep:zip"]
+
+[[bin]]
+name = "studio"
+required-features = ["studio"]
+
+[[bin]]
+name = "soundlab"
+required-features = ["studio"]

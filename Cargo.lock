@@ -1415,6 +1415,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "shaker-web"
+version = "0.1.0"
+dependencies = [
+ "base64",
+ "serde",
+ "serde_json",
+ "soundlab-physics",
+]
+
+[[package]]
 name = "sharded-slab"
 version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
