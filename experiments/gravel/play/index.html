@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gravel walk · Shaker</title><link rel="icon" href="../../../mark.svg">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --paper: #f6f2e8;
+      --muted: #b2c3c2;
+      --lime: #c2ef97;
+      --line: #36494b;
+      --gold: #ffce8e;
+    }
+    body {
+      color: var(--paper);
+      font:
+        16px/1.43 system-ui,
+        sans-serif;
+      margin: 0;
+      background: #111a1c;
+    }
+    main {
+      margin: auto;
+      padding: 24px 18px 38px;
+      max-width: 660px;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header,
+    small {
+      font:
+        12px ui-monospace,
+        monospace;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+    }
+    header b,
+    a,
+    summary {
+      color: var(--lime);
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 47px);
+      line-height: 1.07;
+      margin: 22px 0 8px;
+      letter-spacing: -0.04em;
+    }
+    p {
+      margin: 6px 0 16px;
+      color: var(--muted);
+    }
+    section {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #1a2629;
+      padding: 18px;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      height: 96px;
+      margin: 6px 0 12px;
+    }
+    button,
+    select {
+      background: #2b3c40;
+      border: 1px solid transparent;
+      color: var(--paper);
+      min-height: 45px;
+      cursor: pointer;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 600;
+      padding: 9px 13px;
+      touch-action: manipulation;
+    }
+    button:hover {
+      border-color: var(--lime);
+    }
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
+    }
+    #play {
+      background: var(--lime);
+      color: #122521;
+      font-size: 18px;
+      flex: 1;
+    }
+    #play,
+    #next {
+      height: 52px;
+    }
+    #status {
+      color: var(--gold);
+      letter-spacing: 0;
+      text-align: right;
+    }
+    label {
+      display: block;
+      margin: 15px 0 0;
+      font-weight: 600;
+    }
+    output {
+      color: var(--lime);
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+    input {
+      display: block;
+      margin: 0;
+      width: 100%;
+      accent-color: var(--lime);
+      cursor: pointer;
+      height: 32px;
+    }
+    #options {
+      margin: 10px 0 0;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+    select {
+      font-size: 15px;
+    }
+    #reset {
+      background: none;
+      font-size: 14px;
+      color: var(--muted);
+      padding: 0;
+    }
+    #save {
+      margin: 10px 0;
+      gap: 8px;
+    }
+    #save button {
+      flex: 1;
+      font-size: 15px;
+    }
+    footer {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    details {
+      margin: 18px 0 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 15px;
+    }
+    @media (max-width: 480px) {
+      main {
+        padding: 16px 14px;
+      }
+      header {
+        padding-bottom: 12px;
+      }
+      h1 {
+        margin-top: 16px;
+      }
+      p {
+        font-size: 15px;
+        margin-bottom: 12px;
+      }
+      section {
+        padding: 14px;
+      }
+      canvas {
+        height: 74px;
+      }
+      label {
+        margin-top: 10px;
+      }
+      button {
+        padding: 8px 11px;
+      }
+      #play {
+        font-size: 16px;
+      }
+      #next {
+        font-size: 15px;
+      }
+    }
+  </style><body><a style="display:inline-block;margin:12px 16px;font:600 14px system-ui;color:inherit;text-decoration:underline" href="../../../#experiments">← Shaker experiments</a>
+  <main>
+    <header><b>▥　SHAKER</b><span>PLAYABLE STUDY / 01</span></header>
+    <h1>Gravel walk</h1>
+    <p>
+      Change one control and replay the same take. Pick a new take to vary the footfalls and scattered
+      stones.
+    </p>
+    <section>
+      <div class="row"><small id="take"></small><small id="status" role="status"></small></div>
+      <canvas width="1100" height="170" aria-hidden="true"></canvas>
+      <div class="row"><button id="play">▶　Play</button><button id="next">New take ↻</button></div>
+      <label
+        ><span class="row">Pace <output id="paceValue"></output></span
+        ><input type="range" id="pace" aria-label="Pace" min="55" max="145" value="76"
+      /></label>
+      <label
+        ><span class="row">Weight <output id="weightValue"></output></span
+        ><input type="range" id="weight" aria-label="Weight" min="0" max="100" value="50"
+      /></label>
+      <label
+        ><span class="row">Gravel <output id="gravelValue"></output></span
+        ><input type="range" id="gravel" aria-label="Gravel" min="0" max="100" value="50"
+      /></label>
+      <div class="row" id="options">
+        <select id="count" aria-label="Length">
+          <option value="1">One step</option>
+          <option value="6" selected>Six steps</option>
+          <option value="12">Twelve steps</option>
+        </select>
+        <button id="reset">Reset controls</button>
+      </div>
+    </section>
+    <div id="save" class="row">
+      <button id="audio">Save WAV ↓</button><button id="json">Scene JSON ↓</button>
+    </div>
+    <footer>
+      <a href="../quick.html">Hear the original recording and detailed reconstruction</a>
+      <details>
+        <summary>How the controls work</summary>
+        <p>
+          One shared shape learned from six footfalls drives ten layers of tone and noise. Each landing
+          varies in timing, pitch and level. Short bursts add the sound of stones shifting.
+        </p>
+        <p>
+          Pace sets the target cadence. Weight affects the bass, pitch and duration of contact. Gravel
+          changes the brightness and number of small impacts. These are artistic controls. Weight is not
+          a measurement in kilograms.
+        </p>
+        <p>
+          The same sound is rendered on your device and exported as a 48 kHz mono WAV. No recording
+          plays in this instrument. A new take starts playing immediately.
+        </p>
+      </details>
+      Based on
+      <a href="https://freesound.org/people/kyles/sounds/452629/">boots on gravel by kyles</a> · CC0
+    </footer>
+  </main>
+  <script type="module">
+    // Shaker composition experiment. All times in seconds, levels in dB,
+// pitch offsets in semitones. Engine has no file access or scene registry.
+export const rate = 48000
+const tau = Math.PI * 2
+const db = (v) => 10 ** (v / 20)
+const ratio = (v) => 2 ** (v / 12)
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
+const frames = (t) => Math.round(t * rate)
+
+function curve(points, fallback) {
+  if (points == null) return () => fallback
+  if (typeof points === 'number') return () => points
+  if (
+    !Array.isArray(points) ||
+    !points.length ||
+    points.some(([t, v], i) => !Number.isFinite(t + v) || t < 0 || (i && t <= points[i - 1][0]))
+  )
+    throw Error('Invalid curve')
+  let i = 0
+  return (t) => {
+    while (i + 1 < points.length && points[i + 1][0] <= t) i++
+    const [a, x] = points[i]
+    if (i === points.length - 1 || t <= a) return x
+    const [b, y] = points[i + 1]
+    return x + ((y - x) * (t - a)) / (b - a)
+  }
+}
+
+// Constant peak gain bandpass, with bandwidth compensation for broadband drives.
+function band(q, broadband) {
+  let x1 = 0,
+    x2 = 0,
+    y1 = 0,
+    y2 = 0,
+    b,
+    c,
+    d,
+    g
+  if (!(q >= 0.1 && q <= 500)) throw Error('Invalid Q')
+  return (x, hz, update) => {
+    if (update) {
+      const w = (tau * clamp(hz, 20, rate * 0.45)) / rate
+      const a = Math.sin(w) / (2 * q)
+      b = a / (1 + a)
+      c = (2 * Math.cos(w)) / (1 + a)
+      d = (a - 1) / (1 + a)
+      g = broadband ? 0.45 / Math.sqrt(b) : 1
+    }
+    const y = b * (x - x2) + c * y1 + d * y2
+    x2 = x1
+    x1 = x
+    y2 = y1
+    y1 = y
+    return y * g
+  }
+}
+
+// Parallel second-order damped modes driven by the sum of child signals.
+// A unit impulse excites each mode with the specified peak amplitude.
+function resonate(x, modes, pitch, dry) {
+  const out = Float32Array.from(x, (v) => v * dry)
+  for (const [hz, decay, level] of modes) {
+    if (!(hz > 0 && decay > 0 && Number.isFinite(level))) throw Error('Invalid mode')
+    if (hz * pitch >= rate * 0.46) continue
+    const w = (tau * hz * pitch) / rate,
+      pole = 0.001 ** (1 / (decay * rate))
+    const a = 2 * pole * Math.cos(w),
+      b = pole * pole,
+      drive = db(level) * Math.sin(w)
+    let u = 0,
+      v = 0
+    for (let i = 0; i < x.length; i++) {
+      const y = x[i] * drive + a * u - b * v
+      out[i] += y
+      v = u
+      u = y
+    }
+  }
+  return out
+}
+
+function voice(x, node, pitch, stretch, random) {
+  const { source, env, hz, q = 1, mod, am } = node
+  if (!['pulse', 'noise', 'sine', 'saw', 'triangle'].includes(source)) throw Error('Unknown source')
+  if (source === 'pulse') {
+    x[0] = 1
+    return
+  }
+  const gain = curve(env, 0),
+    frequency = curve(hz, 440)
+  const filter = source === 'noise' && hz ? band(q, true) : null
+  let phase = 0
+  for (let i = 0; i < x.length; i++) {
+    const t = i / (rate * stretch)
+    const f = frequency(t) * pitch * (mod ? ratio(mod[1] * Math.sin(tau * mod[0] * t)) : 1)
+    let y
+    if (source === 'noise') {
+      y = 2 * random() - 1
+      if (filter) y = filter(y, f, i % 8 === 0)
+    } else {
+      const step = clamp(f / rate, 0, 0.46)
+      y = Math.sin(tau * phase)
+      if (source === 'triangle') y = 1 - 4 * Math.abs(phase - 0.5)
+      if (source === 'saw') {
+        // Smooth the discontinuity over one sample on either side.
+        y = 2 * phase - 1
+        if (phase < step) y += (phase / step - 1) ** 2
+        else if (phase > 1 - step) y -= ((phase - 1) / step + 1) ** 2
+      }
+      phase = (phase + step) % 1
+    }
+    const tremolo = am ? am[1] * (Math.cos(tau * am[0] * t) - 1) * 0.5 : 0
+    x[i] = y * db(gain(t) + tremolo) * Math.min(1, (x.length - i) / 48)
+  }
+}
+
+function space(x, [wet, decay, delay], random) {
+  if (!(decay > 0 && delay >= 0 && delay < 2)) throw Error('Invalid space')
+  const y = new Float32Array(x)
+  // Parallel damped feedback delays with irregular early reflections.
+  for (let j = 0; j < 12; j++) {
+    const n = frames(0.013 + 0.0037 * j + 0.003 * random()),
+      ring = new Float32Array(n)
+    const lag = frames(delay + j * 0.0018 + random() * 0.002)
+    const feedback = 0.001 ** (n / (rate * decay)),
+      gain = (db(wet) / Math.sqrt(12)) * (j % 2 ? 1 : -1)
+    let low = 0
+    for (let i = 0; i + lag < x.length; i++) {
+      const k = i % n
+      low += 0.52 * (x[i] + feedback * ring[k] - low)
+      ring[k] = low
+      y[i + lag] += gain * low
+    }
+  }
+  return y
+}
+
+export function render(scene, seed = scene.seed ?? 1) {
+  if (!(scene.seconds > 0 && scene.seconds <= 30 && Number.isInteger(seed)))
+    throw Error('Invalid scene')
+  let state = seed >>> 0,
+    budget = 60000000,
+    events = 0
+  const random = () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0
+    return state / 4294967296
+  }
+  const vary = (v) => (random() + random() - 1) * (v ?? 0)
+  const out = new Float32Array(frames(scene.seconds))
+  function emit(parent, node, basePitch, scale, depth) {
+    if (depth > 10 || ++events > 50000) throw Error('Too many events')
+    const [dg, dp, dt, ds] = node.vary ?? []
+    function event(start, g = 0, p = 0) {
+      if (++events > 50000) throw Error('Too many events')
+      const offset = frames(Math.max(0, start + vary(dt)) * scale)
+      if (offset >= parent.length) return
+      const pitch = basePitch * ratio((node.pitch ?? 0) + p + vary(dp))
+      const gain = db((node.gain ?? 0) + g + vary(dg))
+      const stretch = scale * (node.stretch ?? 1) * (1 + vary(ds))
+      const duration = node.length ?? (Array.isArray(node.env) ? node.env.at(-1)[0] : undefined)
+      const n = Math.min(
+        parent.length - offset,
+        duration == null ? parent.length : frames(duration * stretch),
+      )
+      if (!(n > 0 && pitch > 0 && gain >= 0 && stretch > 0)) throw Error('Invalid event')
+      budget -= n * (1 + (node.modes?.length ?? 0))
+      if (budget < 0) throw Error('Render budget exceeded')
+      let x = new Float32Array(n)
+      if (node.source) voice(x, node, pitch, stretch, random)
+      if (node.layers) for (const child of node.layers) emit(x, child, pitch, stretch, depth + 1)
+      if (!node.layers && !node.source) throw Error('Missing source or layers')
+      if (node.modes) x = resonate(x, node.modes, pitch, db(node.dry ?? -120))
+      const envelope = curve(node.bus, 0)
+      for (let i = 0; i < n; i++)
+        parent[i + offset] += x[i] * gain * (node.bus ? db(envelope(i / (rate * stretch))) : 1)
+    }
+    for (const item of node.at ?? [0]) {
+      const [t, g, p] = Array.isArray(item) ? item : [item]
+      const [count, interval] = node.repeat ?? node.scatter ?? [1, 0]
+      if (!Number.isInteger(count) || count < 1 || count > 10000) throw Error('Invalid count')
+      for (let i = 0; i < count; i++) event(t + interval * (node.scatter ? random() : i), g, p)
+    }
+  }
+  for (const node of scene.layers) emit(out, node, 1, 1, 0)
+  const y = scene.room ? space(out, scene.room, random) : out
+  let peak = 0,
+    past = 0,
+    high = 0
+  for (let i = 0; i < y.length; i++) {
+    high = y[i] - past + 0.997 * high
+    past = y[i]
+    y[i] = high * Math.min(1, i / 48, (y.length - 1 - i) / 2400)
+    peak = Math.max(peak, Math.abs(y[i]))
+  }
+  if (!Number.isFinite(peak) || peak < 1e-12) throw Error('Silent or unstable scene')
+  const drive = scene.drive ?? 1.45
+  if (!(drive > 0 && drive <= 10)) throw Error('Invalid drive')
+  const norm = 0.88 / Math.tanh(drive)
+  for (let i = 0; i < y.length; i++) y[i] = norm * Math.tanh((drive * y[i]) / peak)
+  return y
+}
+
+export function wav(samples) {
+  const bytes = new Uint8Array(44 + 2 * samples.length),
+    view = new DataView(bytes.buffer)
+  const put = (i, s) => bytes.set(new TextEncoder().encode(s), i)
+  put(0, 'RIFF')
+  put(8, 'WAVEfmt ')
+  put(36, 'data')
+  for (const [i, v] of [
+    [4, bytes.length - 8],
+    [16, 16],
+    [24, rate],
+    [28, 2 * rate],
+    [40, bytes.length - 44],
+  ])
+    view.setUint32(i, v, true)
+  for (const [i, v] of [
+    [20, 1],
+    [22, 1],
+    [32, 2],
+    [34, 16],
+  ])
+    view.setUint16(i, v, true)
+  samples.forEach((s, i) => view.setInt16(44 + 2 * i, Math.round(clamp(s, -1, 1) * 32767), true))
+  return bytes
+}
+
+    // Compose only JSON. The unchanged primitives renderer does all synthesis.
+export function compose(
+  profile,
+  { pace = 76, weight = 50, gravel = 50, seed = 42, count = 6, starts } = {},
+) {
+  for (const [x, min, max] of [
+    [pace, 55, 145],
+    [weight, 0, 100],
+    [gravel, 0, 100],
+    [count, 1, 12],
+    [seed, 0, 4294967295],
+  ]) {
+    if (!Number.isInteger(x) || x < min || x > max) throw RangeError('Invalid walk control')
+  }
+  let state = seed
+  const random = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    return state / 4294967296
+  }
+  const signed = () => random() + random() - 1
+  const w = (weight - 50) / 50,
+    g = gravel / 50,
+    period = 60 / pace
+  const rhythm = profile.onsets.map((t, i, a) =>
+    i ? ((t - a[i - 1]) / (a.at(-1) - a[0])) * (a.length - 1) : 1,
+  )
+  let clock = count === 1 ? 0.07 : 0.27
+  const at = Array.from({ length: count }, (_, i) => {
+    if (i) clock += period * (rhythm[1 + ((i - 1) % (rhythm.length - 1))] + 0.047 * signed())
+    const t = starts ? starts[i] : clock
+    if (!Number.isFinite(t) || t < 0.05) throw RangeError('Invalid start')
+    return [
+      Math.round((t - 0.046) * 10000) / 10000,
+      +(2.8 * signed() + (i % 2 ? 0.95 : -0.95)).toFixed(2),
+      +(0.66 * signed()).toFixed(2),
+    ]
+  })
+  const speed = Math.pow(period / 0.79, 0.38)
+  const voices = profile.bands.map(({ hz, q, levels, spread }, i) => {
+    const body = i <= 2
+    const tilt = body ? 8 * w - 0.6 : i <= 4 ? 1.2 * w + 0.8 : -2.5 * w - 0.6
+    const pitch = body ? -3 * w : i < 6 ? -1.15 * w : 0
+    const env = profile.ms.map((t, k) => {
+      const time = 0.046 + 0.001 * t * (t <= 0 ? 1 : speed * (body ? 1 + 0.23 * w : 1))
+      const grit = i < 3 ? 0 : i < 5 ? Math.min(1, Math.max(0, (t - 34) / 32)) : 1
+      const level =
+        levels[k] +
+        grit * 20 * Math.log10(0.035 + 0.965 * Math.sqrt(g)) +
+        (t >= 45 && t <= 150 && i > 2 ? -3 : 0)
+      return [+time.toFixed(5), +level.toFixed(1)]
+    })
+    env[0][1] = env.at(-1)[1] = -85
+    return {
+      length: 0.68,
+      source: q ? 'noise' : 'sine',
+      hz,
+      ...(q ? { q } : {}),
+      gain: tilt,
+      pitch,
+      vary: [Math.min(8, spread * 1.75), body ? 0.7 : 2.7, 0, body ? 0.18 : 0.198],
+      env,
+    }
+  })
+  const layers = [{ name: 'Plant and roll', at, length: 0.8, layers: voices }]
+  // Schedule scatter independently so changing its density preserves the boot.
+  if (gravel > 0) {
+    layers.push({
+      name: 'Shifting stones',
+      at,
+      length: 0.82,
+      gain: 10 * Math.log10(g),
+      layers: [
+        {
+          at: [0.062],
+          length: 0.56,
+          vary: [7, 1.5, 0.023, 0.23],
+          bus: [
+            [0, -25],
+            [0.022, -4],
+            [0.059, 0],
+            [0.094, -3],
+            [0.151, -9],
+            [0.218, -14],
+            [0.44, -19],
+            [0.56, -60],
+          ],
+          layers: [
+            {
+              source: 'noise',
+              hz: 1290,
+              q: 0.85,
+              scatter: [Math.round(8 + 20 * g), 0.39],
+              vary: [11, 13, 0, 0.48],
+              env: [
+                [0, -59],
+                [0.001, -25],
+                [0.004, -33],
+                [0.017, -70],
+              ],
+            },
+            {
+              source: 'noise',
+              hz: 7050,
+              q: 1.1,
+              scatter: [Math.round(10 + 50 * g), 0.49],
+              vary: [9, 11, 0, 0.42],
+              env: [
+                [0, -64],
+                [0.0008, -30],
+                [0.002, -34],
+                [0.006, -72],
+              ],
+            },
+          ],
+        },
+        {
+          source: 'noise',
+          hz: 2470,
+          q: 1.5,
+          at: [0.122],
+          vary: [12, 9, 0.041, 0.38],
+          env: [
+            [0, -64],
+            [0.003, -27],
+            [0.011, -29],
+            [0.022, -46],
+            [0.06, -74],
+          ],
+        },
+        {
+          source: 'noise',
+          hz: 910,
+          q: 1.7,
+          at: [0.407],
+          vary: [12, 6, 0.144, 0.26],
+          env: [
+            [0, -68],
+            [0.036, -62],
+            [0.054, -58],
+            [0.117, -64],
+            [0.16, -76],
+          ],
+        },
+      ],
+    })
+  }
+  if (gravel > 0) {
+    layers.push({
+      name: 'Loose grit',
+      at,
+      length: 0.81,
+      gain: -7 + 10 * Math.log10(g),
+      layers: [
+        {
+          at: [0.046],
+          length: 0.75,
+          bus: [
+            [0, -32],
+            [0.028, -4],
+            [0.089, 0],
+            [0.24, -7],
+            [0.55, -10],
+            [0.75, -24],
+          ],
+          layers: [
+            {
+              scatter: [Math.round(40 * g), 0.73],
+              source: 'noise',
+              hz: 2760,
+              q: 0.95,
+              vary: [11, 15, 0, 0.56],
+              env: [
+                [0, -51],
+                [0.001, -37],
+                [0.005, -44],
+                [0.015, -71],
+              ],
+            },
+            {
+              scatter: [Math.ceil(18 * g), 0.71],
+              source: 'noise',
+              hz: 490,
+              q: 1.1,
+              vary: [8, 10, 0, 0.36],
+              env: [
+                [0, -66],
+                [0.004, -44],
+                [0.015, -47],
+                [0.052, -75],
+              ],
+            },
+          ],
+        },
+      ],
+    })
+  }
+  const seconds = +(at.at(-1)[0] + 0.86).toFixed(5)
+  return { name: 'Gravel walk', seconds, seed, drive: 0.38, layers }
+}
+
+    const profile = {"ms":[-46,-21,-8,-2,1,5,12,20,31,45,62,88,115,150,190,236,310,393],"bands":[{"hz":39,"q":2,"spread":2.1,"levels":[-55,-39,-30,-26,-24,-22,-20,-19,-19,-22,-30,-36,-34,-38,-51,-52,-54,-53]},{"hz":67,"q":null,"spread":3.0,"levels":[-59,-57,-53,-44,-38,-32,-25,-22,-22,-24,-32,-40,-41,-44,-47,-54,-52,-52]},{"hz":146,"q":2.7,"spread":7.5,"levels":[-53,-58,-41,-28,-26,-25,-25,-23,-21,-26,-34,-36,-36,-41,-52,-49,-51,-53]},{"hz":318,"q":2.8,"spread":6.1,"levels":[-67,-83,-69,-38,-26,-11,-16,-23,-32,-39,-45,-40,-33,-38,-50,-54,-54,-52]},{"hz":626,"q":2.4,"spread":3.7,"levels":[-65,-69,-81,-57,-34,-25,-11,-19,-32,-42,-31,-32,-32,-43,-46,-51,-51,-55]},{"hz":1160,"q":2.3,"spread":4.3,"levels":[-66,-69,-86,-55,-28,-22,-18,-24,-29,-39,-36,-29,-36,-41,-43,-49,-49,-52]},{"hz":2380,"q":2.3,"spread":2.2,"levels":[-65,-70,-84,-71,-41,-19,-18,-22,-33,-43,-41,-38,-41,-47,-51,-56,-57,-58]},{"hz":4970,"q":2.6,"spread":4.7,"levels":[-66,-69,-85,-78,-41,-25,-25,-29,-40,-49,-40,-40,-40,-45,-50,-51,-52,-55]},{"hz":9950,"q":2.3,"spread":2.6,"levels":[-65,-68,-76,-74,-29,-23,-19,-27,-37,-49,-41,-34,-42,-49,-51,-54,-53,-53]},{"hz":16100,"q":3.5,"spread":3.9,"levels":[-72,-72,-79,-77,-36,-26,-23,-35,-45,-54,-49,-42,-45,-56,-60,-63,-68,-64]}],"onsets":[339,1153,1949,2698,3511,4290]}
+
+    const $ = (id) => document.getElementById(id)
+    const canvas = document.querySelector('canvas'),
+      pen = canvas.getContext('2d')
+    let seed = 42,
+      context,
+      source,
+      animation,
+      timer,
+      scheduled,
+      scene,
+      pcm,
+      peaks
+    const controls = ['pace', 'weight', 'gravel', 'count']
+    function values() {
+      return { ...Object.fromEntries(controls.map((k) => [k, Number($(k).value)])), seed }
+    }
+    function draw(progress = 0) {
+      pen.clearRect(0, 0, 1100, 170)
+      if (!peaks) return
+      peaks.forEach((peak, i) => {
+        const height = 3 + Math.sqrt(peak) * 160
+        pen.fillStyle = i < progress * peaks.length ? '#c2ef97' : '#78a3ac'
+        pen.fillRect(i * 5, 85 - height / 2, 3.6, height)
+      })
+    }
+    function prepare() {
+      clearTimeout(scheduled)
+      if (pcm) return
+      const next = compose(profile, values())
+      const data = render(next)
+      scene = next
+      pcm = data
+      const width = Math.floor(pcm.length / 220)
+      peaks = Array.from({ length: 220 }, (_, i) => {
+        let max = 0
+        for (let j = i * width; j < (i + 1) * width; j++) max = Math.max(max, Math.abs(pcm[j]))
+        return max
+      })
+      draw()
+      $('status').textContent = scene.seconds.toFixed(1) + ' seconds'
+    }
+    function stop() {
+      clearTimeout(timer)
+      cancelAnimationFrame(animation)
+      if (source) {
+        source.onended = null
+        source.stop()
+        source = null
+      }
+      $('play').textContent = '▶　Play'
+      $('status').textContent = pcm ? scene.seconds.toFixed(1) + ' seconds' : ''
+      draw()
+    }
+    function changed() {
+      stop()
+      clearTimeout(scheduled)
+      scene = pcm = peaks = null
+      draw()
+      const { pace, weight, gravel } = values()
+      $('take').textContent = 'TAKE ' + seed
+      $('paceValue').textContent = pace + ' steps/min'
+      $('weightValue').textContent =
+        (weight < 35 ? 'Light' : weight > 65 ? 'Heavy' : 'Medium') + ' · ' + weight
+      $('gravelValue').textContent =
+        (gravel === 0 ? 'Off' : gravel < 35 ? 'Sparse' : gravel > 65 ? 'Dense' : 'Medium') +
+        ' · ' +
+        gravel
+      $('status').textContent = 'Preparing…'
+      scheduled = setTimeout(prepare, 140)
+    }
+    function play() {
+      if (source) {
+        stop()
+        return
+      }
+      function fail() {
+        stop()
+        context?.close().catch(() => {})
+        context = null
+        $('status').textContent = 'Audio blocked. Try Save WAV.'
+      }
+      try {
+        context ??= new (window.AudioContext || window.webkitAudioContext)()
+        const ready = context.resume()
+        prepare()
+        const b = context.createBuffer(1, pcm.length, rate)
+        b.copyToChannel(pcm, 0)
+        const node = (source = context.createBufferSource())
+        node.buffer = b
+        node.connect(context.destination)
+        node.onended = () => {
+          if (source === node) stop()
+        }
+        const start = context.currentTime
+        node.start()
+        $('play').textContent = '■　Stop'
+        $('status').textContent = 'Starting…'
+        timer = setTimeout(fail, 2400)
+        ready.catch(() => {
+          if (source === node) fail()
+        })
+        const times = scene.layers[0].at.map(([t]) => t + 0.046)
+        function tick() {
+          const t = context.currentTime - start
+          if (t > 0) {
+            clearTimeout(timer)
+            draw(t / b.duration)
+            const n = times.filter((v) => v <= t).length
+            $('status').textContent = n ? 'Step ' + n + ' / ' + times.length : 'Playing'
+          }
+          animation = requestAnimationFrame(tick)
+        }
+        tick()
+      } catch {
+        fail()
+      }
+    }
+    function save(audio) {
+      prepare()
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(
+        new Blob([audio ? wav(pcm) : JSON.stringify(scene, null, 2)], {
+          type: audio ? 'audio/wav' : 'application/json',
+        }),
+      )
+      link.download = 'gravel-' + seed + (audio ? '.wav' : '.json')
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    }
+    for (const id of controls) $(id).oninput = changed
+    $('play').onclick = play
+    $('next').onclick = () => {
+      seed = (seed + 1) >>> 0
+      changed()
+      play()
+    }
+    $('reset').onclick = () => {
+      for (const id of controls) $(id).value = id === 'pace' ? 76 : id === 'count' ? 6 : 50
+      changed()
+    }
+    $('audio').onclick = () => save(true)
+    $('json').onclick = () => save(false)
+    changed()
+  </script>
+</html>

@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Twenty sounds • Shaker</title><link rel="icon" href="../../mark.svg">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #131b1e;
+      color: #f5f2e9;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+      --lime: #c6ef95;
+      --muted: #b3bec0;
+      --line: #39464a;
+    }
+    main {
+      max-width: 690px;
+      padding: 24px 18px 46px;
+      margin: auto;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      color: var(--lime);
+      font: 600 12px monospace;
+      letter-spacing: 0.12em;
+    }
+    h1,
+    h2 {
+      line-height: 1.13;
+      letter-spacing: -0.035em;
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(32px, 6vw, 49px);
+      margin-top: 24px;
+    }
+    p {
+      color: var(--muted);
+      margin: 10px 0 21px;
+    }
+    small {
+      font: 13px monospace;
+      color: var(--muted);
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      background: #253338;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      padding: 11px;
+      cursor: pointer;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+    button:hover {
+      border-color: var(--lime);
+    }
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
+    }
+    section {
+      background: #1c272b;
+      padding: clamp(14px, 4vw, 26px);
+      border-radius: 20px;
+      border: 1px solid var(--line);
+    }
+    h2 {
+      font-size: clamp(23px, 4vw, 31px);
+      margin-top: 12px;
+    }
+    canvas {
+      width: 100%;
+      height: 96px;
+      display: block;
+      margin: 12px auto;
+    }
+    #play {
+      flex: 1;
+      background: var(--lime);
+      color: #142126;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    #prev,
+    #next {
+      width: 56px;
+      font-size: 20px;
+    }
+    #reveal {
+      border: 1px solid #607174;
+      background: none;
+      width: 100%;
+      margin-top: 14px;
+    }
+    #guess {
+      background: #141d20;
+      width: 100%;
+      cursor: text;
+      margin-top: 15px;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin: 14px 0 18px;
+    }
+    #grid button {
+      font: 14px monospace;
+      padding: 4px;
+      position: relative;
+    }
+    #grid .done:after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 44%;
+      background: var(--lime);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+    #grid [aria-current='true'] {
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+    #rating button {
+      flex: 1;
+      font-size: 14px;
+      padding: 8px 3px;
+    }
+    #rating {
+      margin: 12px 0;
+    }
+    button[aria-pressed='true'] {
+      background: #c6ef9526;
+      color: var(--lime);
+      border-color: var(--lime);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    a,
+    summary {
+      color: var(--lime);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    #downloads {
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    #message {
+      font-size: 14px;
+      color: #ffcd99;
+      margin: 0;
+    }
+    .link {
+      background: transparent;
+      color: var(--lime);
+      padding: 0;
+      font-size: 14px;
+      min-height: 36px;
+    }
+    footer {
+      margin-top: 16px;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    @media (max-width: 520px) {
+      #grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      main {
+        padding-top: 14px;
+      }
+      canvas {
+        height: 74px;
+      }
+      header {
+        padding-bottom: 12px;
+      }
+      h1 {
+        margin-top: 16px;
+      }
+      p {
+        font-size: 15px;
+        margin-bottom: 14px;
+      }
+    }
+  </style><body><a style="display:inline-block;margin:12px 16px;font:600 14px system-ui;color:inherit;text-decoration:underline" href="../../#experiments">← Shaker experiments</a>
+  <main>
+    <header><span>▥　SHAKER</span><span>LISTENING TEST / 01</span></header>
+    <h1>Twenty sounds, one engine</h1>
+    <p>
+      What do you hear? Play a sound, make a guess, then reveal the scene. Start at a comfortable volume.
+    </p>
+    <section>
+      <div class="row"><small id="count"></small><small id="time"></small></div>
+      <h2 id="title" aria-live="polite"></h2>
+      <canvas width="1160" height="176" aria-hidden="true"></canvas>
+      <div class="row">
+        <button id="prev" aria-label="Previous sound">←</button><button id="play">▶　Play</button
+        ><button id="next" aria-label="Next sound">→</button>
+      </div>
+      <p id="message" role="alert"></p>
+      <input id="guess" aria-label="Your guess" placeholder="Your guess (optional)" autocomplete="off" />
+      <button id="reveal">Reveal scene</button>
+      <div id="answers" hidden>
+        <div class="row" id="rating">
+          <button>Missed it</button><button>Close</button><button>Got it</button>
+        </div>
+        <div class="row" id="downloads">
+          <a id="save">Save WAV</a><a id="recipe">Scene JSON</a
+          ><button class="link" id="vary">New variation ↻</button>
+        </div>
+      </div>
+    </section>
+    <div class="row" style="margin-top: 16px">
+      <small id="score"></small><button class="link" id="all">Reveal all</button>
+    </div>
+    <nav id="grid" aria-label="Choose a sound"></nav>
+    <div class="row">
+      <a id="results">Save listening notes</a><button class="link" id="reset">Start over</button>
+    </div>
+    <footer>
+      Every sound is synthesized on this device from a small JSON scene. No samples or trained models.
+      Your guesses and ratings stay in this tab. Save them before closing it.
+    </footer>
+  </main>
+  <script type="module">
+    // Shaker composition experiment. All times in seconds, levels in dB,
+// pitch offsets in semitones. Engine has no file access or scene registry.
+const rate = 48000
+const tau = Math.PI * 2
+const db = (v) => 10 ** (v / 20)
+const ratio = (v) => 2 ** (v / 12)
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
+const frames = (t) => Math.round(t * rate)
+
+function curve(points, fallback) {
+  if (points == null) return () => fallback
+  if (typeof points === 'number') return () => points
+  if (
+    !Array.isArray(points) ||
+    !points.length ||
+    points.some(([t, v], i) => !Number.isFinite(t + v) || t < 0 || (i && t <= points[i - 1][0]))
+  )
+    throw Error('Invalid curve')
+  let i = 0
+  return (t) => {
+    while (i + 1 < points.length && points[i + 1][0] <= t) i++
+    const [a, x] = points[i]
+    if (i === points.length - 1 || t <= a) return x
+    const [b, y] = points[i + 1]
+    return x + ((y - x) * (t - a)) / (b - a)
+  }
+}
+
+// Constant peak gain bandpass, with bandwidth compensation for broadband drives.
+function band(q, broadband) {
+  let x1 = 0,
+    x2 = 0,
+    y1 = 0,
+    y2 = 0,
+    b,
+    c,
+    d,
+    g
+  if (!(q >= 0.1 && q <= 500)) throw Error('Invalid Q')
+  return (x, hz, update) => {
+    if (update) {
+      const w = (tau * clamp(hz, 20, rate * 0.45)) / rate
+      const a = Math.sin(w) / (2 * q)
+      b = a / (1 + a)
+      c = (2 * Math.cos(w)) / (1 + a)
+      d = (a - 1) / (1 + a)
+      g = broadband ? 0.45 / Math.sqrt(b) : 1
+    }
+    const y = b * (x - x2) + c * y1 + d * y2
+    x2 = x1
+    x1 = x
+    y2 = y1
+    y1 = y
+    return y * g
+  }
+}
+
+// Parallel second-order damped modes driven by the sum of child signals.
+// A unit impulse excites each mode with the specified peak amplitude.
+function resonate(x, modes, pitch, dry) {
+  const out = Float32Array.from(x, (v) => v * dry)
+  for (const [hz, decay, level] of modes) {
+    if (!(hz > 0 && decay > 0 && Number.isFinite(level))) throw Error('Invalid mode')
+    if (hz * pitch >= rate * 0.46) continue
+    const w = (tau * hz * pitch) / rate,
+      pole = 0.001 ** (1 / (decay * rate))
+    const a = 2 * pole * Math.cos(w),
+      b = pole * pole,
+      drive = db(level) * Math.sin(w)
+    let u = 0,
+      v = 0
+    for (let i = 0; i < x.length; i++) {
+      const y = x[i] * drive + a * u - b * v
+      out[i] += y
+      v = u
+      u = y
+    }
+  }
+  return out
+}
+
+function voice(x, node, pitch, stretch, random) {
+  const { source, env, hz, q = 1, mod, am } = node
+  if (!['pulse', 'noise', 'sine', 'saw', 'triangle'].includes(source)) throw Error('Unknown source')
+  if (source === 'pulse') {
+    x[0] = 1
+    return
+  }
+  const gain = curve(env, 0),
+    frequency = curve(hz, 440)
+  const filter = source === 'noise' && hz ? band(q, true) : null
+  let phase = 0
+  for (let i = 0; i < x.length; i++) {
+    const t = i / (rate * stretch)
+    const f = frequency(t) * pitch * (mod ? ratio(mod[1] * Math.sin(tau * mod[0] * t)) : 1)
+    let y
+    if (source === 'noise') {
+      y = 2 * random() - 1
+      if (filter) y = filter(y, f, i % 8 === 0)
+    } else {
+      const step = clamp(f / rate, 0, 0.46)
+      y = Math.sin(tau * phase)
+      if (source === 'triangle') y = 1 - 4 * Math.abs(phase - 0.5)
+      if (source === 'saw') {
+        // Smooth the discontinuity over one sample on either side.
+        y = 2 * phase - 1
+        if (phase < step) y += (phase / step - 1) ** 2
+        else if (phase > 1 - step) y -= ((phase - 1) / step + 1) ** 2
+      }
+      phase = (phase + step) % 1
+    }
+    const tremolo = am ? am[1] * (Math.cos(tau * am[0] * t) - 1) * 0.5 : 0
+    x[i] = y * db(gain(t) + tremolo) * Math.min(1, (x.length - i) / 48)
+  }
+}
+
+function space(x, [wet, decay, delay], random) {
+  if (!(decay > 0 && delay >= 0 && delay < 2)) throw Error('Invalid space')
+  const y = new Float32Array(x)
+  // Parallel damped feedback delays with irregular early reflections.
+  for (let j = 0; j < 12; j++) {
+    const n = frames(0.013 + 0.0037 * j + 0.003 * random()),
+      ring = new Float32Array(n)
+    const lag = frames(delay + j * 0.0018 + random() * 0.002)
+    const feedback = 0.001 ** (n / (rate * decay)),
+      gain = (db(wet) / Math.sqrt(12)) * (j % 2 ? 1 : -1)
+    let low = 0
+    for (let i = 0; i + lag < x.length; i++) {
+      const k = i % n
+      low += 0.52 * (x[i] + feedback * ring[k] - low)
+      ring[k] = low
+      y[i + lag] += gain * low
+    }
+  }
+  return y
+}
+
+function render(scene, seed = scene.seed ?? 1) {
+  if (!(scene.seconds > 0 && scene.seconds <= 30 && Number.isInteger(seed)))
+    throw Error('Invalid scene')
+  let state = seed >>> 0,
+    budget = 60000000,
+    events = 0
+  const random = () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0
+    return state / 4294967296
+  }
+  const vary = (v) => (random() + random() - 1) * (v ?? 0)
+  const out = new Float32Array(frames(scene.seconds))
+  function emit(parent, node, basePitch, scale, depth) {
+    if (depth > 10 || ++events > 50000) throw Error('Too many events')
+    const [dg, dp, dt, ds] = node.vary ?? []
+    function event(start, g = 0, p = 0) {
+      if (++events > 50000) throw Error('Too many events')
+      const offset = frames(Math.max(0, start + vary(dt)) * scale)
+      if (offset >= parent.length) return
+      const pitch = basePitch * ratio((node.pitch ?? 0) + p + vary(dp))
+      const gain = db((node.gain ?? 0) + g + vary(dg))
+      const stretch = scale * (node.stretch ?? 1) * (1 + vary(ds))
+      const duration = node.length ?? (Array.isArray(node.env) ? node.env.at(-1)[0] : undefined)
+      const n = Math.min(
+        parent.length - offset,
+        duration == null ? parent.length : frames(duration * stretch),
+      )
+      if (!(n > 0 && pitch > 0 && gain >= 0 && stretch > 0)) throw Error('Invalid event')
+      budget -= n * (1 + (node.modes?.length ?? 0))
+      if (budget < 0) throw Error('Render budget exceeded')
+      let x = new Float32Array(n)
+      if (node.source) voice(x, node, pitch, stretch, random)
+      if (node.layers) for (const child of node.layers) emit(x, child, pitch, stretch, depth + 1)
+      if (!node.layers && !node.source) throw Error('Missing source or layers')
+      if (node.modes) x = resonate(x, node.modes, pitch, db(node.dry ?? -120))
+      const envelope = curve(node.bus, 0)
+      for (let i = 0; i < n; i++)
+        parent[i + offset] += x[i] * gain * (node.bus ? db(envelope(i / (rate * stretch))) : 1)
+    }
+    for (const item of node.at ?? [0]) {
+      const [t, g, p] = Array.isArray(item) ? item : [item]
+      const [count, interval] = node.repeat ?? node.scatter ?? [1, 0]
+      if (!Number.isInteger(count) || count < 1 || count > 10000) throw Error('Invalid count')
+      for (let i = 0; i < count; i++) event(t + interval * (node.scatter ? random() : i), g, p)
+    }
+  }
+  for (const node of scene.layers) emit(out, node, 1, 1, 0)
+  const y = scene.room ? space(out, scene.room, random) : out
+  let peak = 0,
+    past = 0,
+    high = 0
+  for (let i = 0; i < y.length; i++) {
+    high = y[i] - past + 0.997 * high
+    past = y[i]
+    y[i] = high * Math.min(1, i / 48, (y.length - 1 - i) / 2400)
+    peak = Math.max(peak, Math.abs(y[i]))
+  }
+  if (!Number.isFinite(peak) || peak < 1e-12) throw Error('Silent or unstable scene')
+  const drive = scene.drive ?? 1.45
+  if (!(drive > 0 && drive <= 10)) throw Error('Invalid drive')
+  const norm = 0.88 / Math.tanh(drive)
+  for (let i = 0; i < y.length; i++) y[i] = norm * Math.tanh((drive * y[i]) / peak)
+  return y
+}
+
+function wav(samples) {
+  const bytes = new Uint8Array(44 + 2 * samples.length),
+    view = new DataView(bytes.buffer)
+  const put = (i, s) => bytes.set(new TextEncoder().encode(s), i)
+  put(0, 'RIFF')
+  put(8, 'WAVEfmt ')
+  put(36, 'data')
+  for (const [i, v] of [
+    [4, bytes.length - 8],
+    [16, 16],
+    [24, rate],
+    [28, 2 * rate],
+    [40, bytes.length - 44],
+  ])
+    view.setUint32(i, v, true)
+  for (const [i, v] of [
+    [20, 1],
+    [22, 1],
+    [32, 2],
+    [34, 16],
+  ])
+    view.setUint16(i, v, true)
+  samples.forEach((s, i) => view.setInt16(44 + 2 * i, Math.round(clamp(s, -1, 1) * 32767), true))
+  return bytes
+}
+
+    const scenes = [{"name":"Footsteps on gravel","seed":686,"seconds":3.66,"drive":1.63,"room":[-17,0.51,0.011],"layers":[{"at":[0.04,[0.61,-1,1],1.12,[1.67,-1.2,1],2.15,[2.71,-0.8,1]],"length":0.68,"vary":[2,1.5,0.021,0.12],"layers":[{"at":[0.06],"source":"noise","hz":102,"q":1.35,"env":[[0,-54],[0.024,-2],[0.054,-3],[0.125,-18],[0.26,-60]]},{"source":"noise","hz":[[0,780],[0.091,346],[0.24,643]],"q":0.81,"env":[[0,-51],[0.066,-19],[0.078,-5],[0.115,-10],[0.161,-8],[0.214,-16],[0.36,-60]]},{"at":[0.039],"length":0.41,"vary":[3,1,0.022,0.34],"bus":[[0,-45],[0.035,-4],[0.092,-1],[0.129,-9],[0.151,-4],[0.235,-14],[0.39,-60]],"layers":[{"scatter":[105,0.32],"vary":[11,15,0,0.47],"source":"noise","hz":1755,"q":3,"env":[[0,-26],[0.002,-10],[0.007,-14],[0.023,-49]]},{"scatter":[97,0.33],"source":"pulse","modes":[[936,0.012,-14],[2711,0.01,-13],[5790,0.008,-16]],"length":0.017,"vary":[11,13]}]},{"at":[0.46],"length":0.19,"vary":[9,2,0.046,0.31],"bus":[[0,-64],[0.063,-20],[0.11,-24],[0.19,-58]],"layers":[{"source":"noise","hz":1860,"q":0.69,"am":[40,6]}]}]}]},{"name":"Wine glasses clinking","seconds":2.8,"seed":154,"room":[-12,0.79,0.012],"layers":[{"at":[0.1,[0.172,-9],[1.09,-2],[1.26,-8]],"vary":[1,0.11,0.003],"length":1.6,"layers":[{"source":"pulse","modes":[[1411.2,1.1631200000000004,0],[1420.8000000000002,1.1110400000000002,-4],[3084.8,0.49476000000000003,-5],[5190.400000000001,0.35588000000000003,-8],[8240,0.14756000000000002,-11],[12048,0.09287600000000001,-13]]},{"at":[0.002],"source":"pulse","modes":[[1888,0.7985600000000002,-3],[1899.2,0.7117600000000001,-7],[3985.6000000000004,0.40796,-5],[6736,0.3472000000000001,-10],[11040,0.07812,-13]]},{"source":"noise","hz":4200,"q":0.6,"env":[[0,1],[0.008,-19],[0.034,-65]],"gain":12}]}]},{"name":"Engine revving","seconds":4.1,"drive":2,"seed":47,"room":[-16,0.49,0.018],"layers":[{"bus":[[0,-40],[0.12,-6],[0.72,-5],[1.31,0],[2.14,-1],[2.66,0],[3.7,-6],[4.1,-45]],"layers":[{"source":"saw","hz":[[0,34],[0.66,32],[1.09,67],[1.78,152],[2.09,125],[2.58,179],[3.02,107],[3.85,34]],"mod":[17,0.2],"gain":-6},{"source":"saw","gain":-10,"pitch":12.08,"hz":[[0,34],[0.66,32],[1.09,67],[1.78,152],[2.09,125],[2.58,179],[3.02,107],[3.85,34]],"mod":[23,0.27]},{"source":"sine","pitch":-12,"hz":[[0,34],[0.66,32],[1.09,67],[1.78,152],[2.09,125],[2.58,179],[3.02,107],[3.85,34]],"mod":[21,0.4]},{"source":"noise","hz":[[0,125],[0.63,115],[1.7,488],[2.06,320],[2.62,610],[3.81,130]],"q":1.45,"gain":-2,"am":[31,6]},{"source":"noise","hz":1110,"q":0.69,"env":[[0,-29],[0.65,-25],[1.77,-8],[2.09,-17],[2.69,-8],[3.7,-27]]}]}]},{"name":"Rain on a metal roof","seconds":4,"seed":55,"room":[-14,0.49,0.02],"drive":1.6,"layers":[{"source":"noise","hz":3400,"q":0.6,"gain":-11},{"source":"noise","hz":450,"q":0.58,"gain":-12},{"scatter":[850,4],"source":"noise","hz":4700,"q":1.3,"vary":[11,11,0,0.51],"env":[[0,-13],[0.003,-23],[0.028,-56]],"gain":-2},{"scatter":[170,4],"source":"pulse","length":0.18,"vary":[8,0.6],"modes":[[360,0.15,-16],[531,0.139,-17],[932,0.11,-12],[1326,0.075,-11],[2560,0.043,-14],[3111,0.041,-13],[5472,0.03,-12]],"gain":-14},{"scatter":[41,4],"source":"noise","hz":1530,"q":1.7,"vary":[7,9],"env":[[0,-35],[0.001,-6],[0.008,-19],[0.055,-54]],"gain":-2},{"source":"noise","hz":1020,"q":0.74,"gain":-12,"am":[0.44,3]}]},{"name":"Knocking on a wooden door","seconds":2.75,"room":[-8,0.66,0.011],"layers":[{"at":[0.13,[0.33,-2],[0.53,1],[1.48,2],[1.68,-1],[1.887,1]],"vary":[1,0.5,0.009],"length":0.62,"layers":[{"source":"pulse","modes":[[89,0.174,-2],[138,0.156,0],[217,0.108,-5],[312,0.09,-6],[421,0.0672,-3],[706,0.049800000000000004,-7],[1190,0.0336,-8],[1955,0.0282,-14]]},{"source":"noise","hz":750,"q":0.65,"env":[[0,-20],[0.002,2],[0.011,-13],[0.043,-55]],"gain":6}]}]},{"name":"Arcade laser","seconds":2.4,"room":[-10,0.62,0.027],"layers":[{"at":[0.08,0.31,[1.02,2,-5]],"vary":[1,0.33],"length":0.85,"layers":[{"source":"saw","hz":[[0,2300],[0.009,1450],[0.044,535],[0.113,133],[0.26,51]],"env":[[0,-8],[0.003,0],[0.092,-7],[0.32,-48]]},{"source":"sine","hz":[[0,2850],[0.022,1350],[0.066,540],[0.135,221],[0.32,74]],"env":[[0,0],[0.06,-2],[0.34,-39]]},{"source":"noise","hz":[[0,5100],[0.13,280]],"env":[[0,0],[0.017,-14],[0.18,-64]]}]}]},{"name":"Pencil writing on paper","seconds":3.35,"drive":1.35,"seed":292,"room":[-22,0.28,0.01],"layers":[{"at":[0.1,0.254,0.38,0.54,0.66,0.96,1.06,1.17,1.33,1.49,1.64,2.02,2.25,2.37,2.51,2.66,2.94],"length":0.29,"vary":[6,6,0.013,0.42],"layers":[{"source":"noise","hz":[[0,1680],[0.042,3760],[0.105,2610],[0.149,1330]],"q":1.3,"env":[[0,-35],[0.008,-6],[0.033,0],[0.092,-3],[0.134,-20],[0.15,-65]],"am":[75,9]},{"source":"noise","hz":651,"q":1.6,"env":[[0,-30],[0.008,-3],[0.031,-8],[0.076,-10],[0.149,-57]],"gain":-6},{"source":"pulse","modes":[[314,0.058,-6],[550,0.046,-6],[1711,0.04,-7],[2540,0.034,-9]],"gain":-14}]}]},{"name":"Crackling fireplace","seconds":4.5,"seed":491,"room":[-14,0.52,0.008],"drive":3.4,"layers":[{"source":"noise","hz":125,"q":0.78,"gain":-19,"am":[0.72,6]},{"source":"noise","hz":810,"q":0.54,"gain":-26,"am":[1.25,5]},{"source":"noise","hz":5530,"q":0.5,"gain":-33},{"scatter":[104,4.48],"source":"noise","hz":3850,"q":1,"vary":[14,12,0,0.7],"env":[[0,-10],[0.002,-23],[0.029,-70]]},{"at":[0.31,1.41,1.73,2.76,3.83],"length":0.39,"vary":[4,6,0.11,0.47],"layers":[{"source":"noise","hz":750,"q":1,"env":[[0,0],[0.006,-8],[0.053,-40]]},{"source":"noise","hz":3400,"q":1.2,"scatter":[11,0.18],"vary":[11,8],"env":[[0,-8],[0.001,-14],[0.023,-61]]}]}]},{"name":"Two-tone doorbell","seconds":3.3,"room":[-9,1.06,0.012],"layers":[{"at":[0.1,[0.89,-1,-4]],"length":2.41,"layers":[{"source":"pulse","modes":[[784,2.14,0],[786,1.97,-8],[2138,0.85,-10],[4189,0.49,-16],[6680,0.17,-22]]},{"source":"noise","hz":2170,"q":0.83,"env":[[0,-4],[0.007,-19],[0.061,-62]]}]}]},{"name":"Rolling suitcase over tile joints","seconds":4.1,"room":[-8,0.75,0.014],"seed":313,"drive":2.25,"layers":[{"bus":[[0,-28],[0.42,-8],[1.67,0],[2.18,0],[3.72,-12],[4.1,-50]],"layers":[{"source":"noise","hz":140,"q":1.39,"gain":-2,"am":[19,5]},{"source":"noise","hz":710,"q":1.7,"gain":-10,"am":[27,6]},{"source":"pulse","length":0.061,"repeat":[138,0.029],"vary":[9,2,0.005],"modes":[[161,0.06,-17],[415,0.038,-14],[927,0.027,-23]],"gain":-6},{"at":[0.08],"repeat":[12,0.33],"length":0.32,"vary":[2,0.6,0.008],"layers":[{"at":[0,[0.042,-3],[0.127,-1],[0.167,-5]],"vary":[2,1,0.003],"source":"pulse","modes":[[96,0.053040000000000004,-3],[195,0.05109,0],[374,0.039779999999999996,-5],[681,0.02769,-6],[1312,0.013260000000000001,-8],[2451,0.01053,-12]],"gain":-3},{"scatter":[7,0.21],"length":0.079,"source":"pulse","vary":[6,3],"modes":[[980,0.034,-16],[1700,0.037,-17],[3531,0.032,-14]],"gain":-7},{"source":"noise","hz":1140,"q":0.72,"at":[0,0.04,0.13,0.165],"env":[[0,-9],[0.004,-3],[0.055,-55]]}]}]}]},{"name":"Water dripping into a basin","seconds":3.9,"room":[-9,1.05,0.018],"seed":139,"layers":[{"at":[0.11,[0.78,-3,3],[1.18,-6,8],[2.08,-1,1],[2.99,-3,5],[3.13,-9,11]],"length":0.46,"vary":[1,1,0.018],"layers":[{"source":"sine","hz":[[0,580],[0.005,670],[0.024,976],[0.08,1160]],"env":[[0,-40],[0.003,0],[0.013,-2],[0.041,-12],[0.108,-67]]},{"source":"sine","at":[0.009],"hz":[[0,1205],[0.017,1580],[0.052,1670]],"env":[[0,-30],[0.002,-6],[0.019,-13],[0.078,-63]]},{"source":"noise","hz":3800,"q":0.6,"env":[[0,-8],[0.009,-24],[0.071,-53]],"gain":4},{"source":"pulse","modes":[[314,0.33,-22],[511,0.2,-21],[1732,0.16,-29]]}]}]},{"name":"Wind whistling through a gap","seconds":5.5,"room":[-14,1.3,0.04],"seed":2922,"layers":[{"source":"noise","hz":[[0,162],[1.6,370],[2.4,210],[3.6,297],[5.5,151]],"q":0.65,"env":[[0,-24],[1.2,-4],[1.7,-8],[2.2,-13],[3.54,-3],[5.5,-22]]},{"source":"noise","hz":[[0,376],[1.55,560],[2.5,430],[3.45,480],[5.5,333]],"q":42,"mod":[5,0.09],"env":[[0,-40],[0.95,-16],[1.57,-5],[2.36,-26],[3.62,-7],[4.7,-21],[5.5,-35]]},{"source":"noise","hz":1710,"q":0.6,"am":[2,2],"env":[[0,-50],[1.49,-15],[2.26,-24],[3.72,-14],[5.5,-36]]},{"source":"noise","hz":56,"q":1,"gain":-10,"am":[0.8,7]}]},{"name":"Basketball bouncing to rest","seconds":3.6,"room":[-7,1.1,0.02],"layers":[{"at":[0.1,[0.76,-1],[1.29,-2],[1.708,-4],[2.04,-6],[2.302,-8],[2.51,-10],[2.674,-12],[2.804,-14],[2.907,-16],[2.988,-18],[3.052,-21],[3.103,-25],[3.144,-29]],"length":0.44,"vary":[0.6,0.11],"layers":[{"source":"sine","hz":[[0,165],[0.011,109],[0.074,82]],"env":[[0,-12],[0.003,1],[0.033,-8],[0.122,-55]]},{"source":"pulse","modes":[[179,0.14124,-3],[278,0.09240000000000001,-8],[342,0.08910000000000001,-13],[596,0.0594,-10],[891,0.04686,-15]]},{"source":"noise","hz":812,"q":0.65,"env":[[0,-9],[0.001,0],[0.006,-12],[0.056,-60]],"gain":6}]}]},{"name":"Train wheels on rail joints","seconds":5.1,"seed":381,"room":[-11,0.69,0.017],"drive":2.4,"layers":[{"source":"noise","hz":95,"q":0.87,"gain":-3,"am":[2.4,4]},{"source":"noise","hz":520,"q":0.58,"gain":-10},{"source":"noise","hz":3780,"q":0.72,"gain":-16},{"source":"noise","hz":[[0,1950],[2.63,2100],[4.51,1780]],"q":82,"env":[[0,-45],[2.41,-29],[3.19,-19],[4.32,-38]]},{"at":[0.08],"repeat":[6,0.88],"length":0.88,"layers":[{"at":[0,[0.128,-3],[0.43,-2],[0.553,-5]],"length":0.32,"vary":[2,0.3,0.007],"layers":[{"source":"pulse","modes":[[67,0.24,0],[116,0.19,1],[240,0.15,-4],[394,0.11,-4],[711,0.083,-11],[1350,0.097,-11],[2470,0.09,-15]]},{"source":"noise","hz":1350,"q":0.78,"env":[[0,-24],[0.003,0],[0.026,-10],[0.13,-44]]}]}],"gain":-5}]},{"name":"Wooden chess piece sliding and landing","seconds":2.85,"room":[-11,0.49,0.012],"seed":77,"layers":[{"at":[0.14,[1.37,-2,2]],"vary":[2,1,0.026,0.25],"length":1.22,"layers":[{"source":"noise","hz":[[0,351],[0.1,752],[0.22,430]],"q":1.7,"env":[[0,-42],[0.04,-12],[0.13,-9],[0.21,-15],[0.26,-55]],"am":[64,7]},{"source":"noise","hz":2410,"q":0.72,"env":[[0,-55],[0.04,-21],[0.15,-18],[0.246,-60]]},{"at":[[0,-10],[0.457,1],[0.472,-7],[0.526,-13]],"length":0.42,"vary":[1,0.5,0.003],"layers":[{"source":"pulse","modes":[[147,0.07544000000000001,-6],[289,0.0506,-4],[521,0.0414,-3],[862,0.022080000000000002,-1],[1532,0.023459999999999998,-5],[2110,0.01748,-6],[3819,0.013340000000000001,-11]]},{"source":"noise","hz":2400,"q":0.72,"env":[[0,0],[0.003,-4],[0.028,-62]],"gain":6}]}]}]},{"name":"Typing on a mechanical keyboard","seconds":3.66,"seed":783,"room":[-14,0.38,0.011],"drive":1.54,"layers":[{"at":[0.08,0.227,0.316,0.46,0.604,0.72,0.815,1.28,1.46,1.55,1.67,1.81,2.07,2.184,2.288,2.437,2.557,2.688,2.81,[3.214,4,-6]],"length":0.31,"vary":[2,1.5,0.021,0.3],"layers":[{"at":[0,[0.009,-4,-3],[0.073,-2,4]],"length":0.14,"vary":[3,1,0.004],"layers":[{"source":"pulse","modes":[[281,0.026860000000000002,-5],[513,0.02074,-4],[860,0.01632,-1],[1510,0.00884,-7],[2670,0.00884,-5],[4510,0.0102,-9]]},{"source":"noise","hz":3190,"q":0.6,"env":[[0,0],[0.003,-6],[0.022,-58]],"gain":7}]}]}]},{"name":"Birdsong","seconds":3.85,"room":[-16,0.82,0.041],"seed":318,"layers":[{"source":"noise","hz":1320,"q":0.6,"gain":-42},{"at":[0.12,[1.87,-3,-2]],"length":1.72,"vary":[2,0.31,0.04,0.08],"layers":[{"at":[0,[0.28,-3,3],[0.5,-1,1]],"vary":[1,0.3,0,0.08],"source":"sine","mod":[33,0.37],"hz":[[0,2040],[0.056,3070],[0.083,3300],[0.156,2440],[0.183,2150]],"env":[[0,-40],[0.022,-3],[0.086,0],[0.142,-9],[0.185,-60]]},{"at":[0.769],"repeat":[6,0.089],"vary":[3,0.6,0.004,0.09],"source":"sine","hz":[[0,3570],[0.026,2990],[0.051,2070],[0.08,2980]],"env":[[0,-35],[0.008,-4],[0.038,-8],[0.061,-14],[0.083,-50]]}]}]},{"name":"Coin falling and spinning down","seconds":3.4,"room":[-12,0.51,0.012],"seed":173,"drive":2.25,"layers":[{"at":[0.1,[0.32,-3],[0.43,-6],[0.54,-9],[0.74,-10],[0.92,-9],[1.09,-10],[1.24,-11],[1.38,-9],[1.51,-11],[1.63,-10],[1.74,-11],[1.84,-13],[1.93,-12],[2.01,-12],[2.08,-12],[2.14,-13],[2.196,-13],[2.247,-14],[2.293,-15],[2.334,-16],[2.37,-17],[2.402,-17],[2.43,-18],[2.455,-19],[2.477,-19],[2.496,-20],[2.512,-20],[2.525,-20],[2.536,-21],[2.546,-23],[2.558,-9]],"length":0.69,"vary":[2,0.07],"layers":[{"source":"pulse","modes":[[329,0.05202,-8],[710,0.049980000000000004,-12],[2640,0.20400000000000001,-4],[3524,0.2601,-3],[4883,0.1683,-8],[7214,0.0714,-6],[9370,0.05253,-9]],"gain":-5},{"source":"noise","hz":4860,"q":0.8,"env":[[0,2],[0.002,-6],[0.02,-56]]}],"bus":[[0,0],[0.35,-2]]},{"source":"noise","hz":1780,"q":1.1,"env":[[0,-64],[0.5,-35],[1.83,-29],[2.47,-26],[2.57,-54]],"am":[19,6]}]},{"name":"Zipper opening and closing","seconds":2.65,"room":[-16,0.32,0.012],"seed":212,"layers":[{"at":[0.16,[1.3,-2,2]],"length":1.04,"vary":[1,1,0.01,0.23],"bus":[[0,-22],[0.072,-4],[0.28,0],[0.54,-3],[0.75,-17],[0.92,-55]],"layers":[{"source":"noise","hz":[[0,520],[0.27,3300],[0.7,790]],"gain":-4,"q":1.2,"am":[111,12]},{"source":"saw","hz":[[0,38],[0.176,127],[0.31,186],[0.581,124],[0.76,41]],"mod":[34,0.35],"gain":-22},{"source":"pulse","length":0.019,"repeat":[94,0.0078],"vary":[6,2,0.002],"modes":[[411,0.00736,-8],[990,0.00644,-5],[2176,0.005520000000000001,-3],[4300,0.00414,-8]],"gain":-7},{"source":"noise","hz":5300,"q":0.79,"gain":-11,"am":[128,12]}]},{"at":[0.12,0.91,1.29,2.12],"source":"pulse","length":0.17,"modes":[[1750,0.12,-8],[3440,0.107,-11],[6378,0.077,-12]],"gain":-10}]},{"name":"Thunder rolling away","seconds":6.6,"room":[-6,2.71,0.047],"drive":2.6,"seed":711,"layers":[{"source":"noise","hz":3300,"q":0.6,"gain":-43},{"source":"noise","hz":[[0,156],[0.32,112],[1.27,67],[5.9,43]],"q":0.8,"env":[[0,-54],[0.19,-38],[0.23,-2],[0.38,1],[0.54,-7],[0.83,-1],[1.2,-7],[1.75,-3],[2.6,-11],[3.1,-6],[4.4,-17],[5.14,-14],[6.6,-45]],"am":[5.3,4]},{"at":[0.21,[0.281,-4],[0.48,-6],[0.72,-7],[1.2,-14],[1.54,-14],[2.84,-20]],"vary":[3,5,0.015,0.36],"source":"noise","hz":[[0,1550],[0.046,384],[0.156,187],[0.5,117]],"q":0.6,"env":[[0,-10],[0.004,0],[0.051,-5],[0.102,-12],[0.19,-7],[0.69,-49]]},{"at":[0.236],"scatter":[18,0.36],"source":"noise","hz":460,"q":0.8,"vary":[8,9,0.01,0.4],"env":[[0,-8],[0.012,-12],[0.13,-55]]}]}]
+    const $ = (id) => document.getElementById(id)
+    const pad = (n) => String(n).padStart(2, '0')
+    let index = 0,
+      context,
+      source,
+      start,
+      animation,
+      pcm,
+      version = 0
+    const canvas = document.querySelector('canvas'),
+      ctx = canvas.getContext('2d')
+    const notes = scenes.map((s) => ({ guess: '', revealed: false, rating: null, seed: s.seed ?? 1 }))
+    function link(el, data, type, name) {
+      if (el.href) URL.revokeObjectURL(el.href)
+      el.href = URL.createObjectURL(new Blob([data], { type }))
+      el.download = name
+    }
+    function draw(position = 0) {
+      ctx.clearRect(0, 0, 1160, 176)
+      const step = Math.floor(pcm.length / 145)
+      for (let i = 0; i < 145; i++) {
+        let amp = 0
+        for (let j = i * step; j < (i + 1) * step; j++) amp = Math.max(amp, Math.abs(pcm[j]))
+        ctx.fillStyle = i / 145 < position ? '#c6ef95' : '#799b9d'
+        const h = 3 + Math.sqrt(amp) * 166
+        ctx.fillRect(8 * i, 88 - h / 2, 5, h)
+      }
+    }
+    function stop() {
+      version++
+      cancelAnimationFrame(animation)
+      if (source) {
+        source.onended = null
+        source.stop()
+        source = null
+      }
+      $('play').textContent = '▶　Play'
+      if (pcm) draw()
+    }
+    async function play() {
+      if (source) {
+        stop()
+        return
+      }
+      const token = ++version
+      try {
+        context ??= new (window.AudioContext || window.webkitAudioContext)()
+        await context.resume()
+        if (token !== version) return
+        source = context.createBufferSource()
+        source.buffer = context.createBuffer(1, pcm.length, rate)
+        source.buffer.copyToChannel(pcm, 0)
+        source.connect(context.destination)
+        source.onended = stop
+        source.start()
+        start = context.currentTime
+        $('play').textContent = '■　Stop'
+        function tick() {
+          draw(((context.currentTime - start) * rate) / pcm.length)
+          animation = requestAnimationFrame(tick)
+        }
+        tick()
+      } catch {
+        stop()
+        $('message').textContent = 'Could not start playback. Reveal the scene and try Save WAV.'
+      }
+    }
+    function sync() {
+      const note = notes[index],
+        scene = scenes[index]
+      $('title').textContent = note.revealed ? scene.name : 'Sound ' + pad(index + 1)
+      $('guess').value = note.guess
+      $('guess').readOnly = note.revealed
+      $('guess').hidden = note.revealed && !note.guess
+      $('answers').hidden = !note.revealed
+      $('reveal').hidden = note.revealed
+      for (const b of $('rating').children) b.setAttribute('aria-pressed', note.rating === b.textContent)
+      ;[...$('grid').children].forEach((b, i) => {
+        b.classList.toggle('done', notes[i].revealed)
+        b.setAttribute('aria-current', i === index)
+        b.title = notes[i].revealed ? scenes[i].name : 'Sound ' + (i + 1)
+      })
+      const rated = notes.filter((n) => n.rating)
+      $('score').textContent = rated.length
+        ? notes.filter((n) => n.rating === 'Got it').length + ' of ' + rated.length + ' recognized'
+        : notes.filter((n) => n.revealed).length + ' of ' + notes.length + ' revealed'
+      $('all').hidden = notes.every((n) => n.revealed)
+    }
+    function select(i) {
+      stop()
+      index = (i + scenes.length) % scenes.length
+      const scene = scenes[index],
+        seed = notes[index].seed
+      $('message').textContent = ''
+      $('count').textContent = 'TRACK ' + pad(index + 1) + ' / ' + scenes.length
+      $('time').textContent = scene.seconds.toFixed(2) + ' s'
+      pcm = render(scene, seed)
+      draw()
+      sync()
+      link($('save'), wav(pcm), 'audio/wav', 'sound-' + pad(index + 1) + '.wav')
+      link(
+        $('recipe'),
+        JSON.stringify({ ...scene, seed }, null, 2),
+        'application/json',
+        'sound-' + pad(index + 1) + '.json',
+      )
+    }
+    scenes.forEach((s, i) => {
+      const b = document.createElement('button')
+      b.textContent = pad(i + 1)
+      b.onclick = () => select(i)
+      $('grid').append(b)
+    })
+    $('play').onclick = play
+    $('prev').onclick = () => select(index - 1)
+    $('next').onclick = () => select(index + 1)
+    $('reveal').onclick = () => {
+      notes[index].revealed = true
+      sync()
+    }
+    $('guess').oninput = (e) => (notes[index].guess = e.target.value)
+    $('guess').onkeydown = (e) => {
+      if (e.key === 'Enter') $('reveal').click()
+    }
+    $('all').onclick = () => {
+      for (const n of notes) n.revealed = true
+      sync()
+    }
+    $('reset').onclick = () => {
+      if (confirm('Clear guesses and ratings and start over?')) location.reload()
+    }
+    $('vary').onclick = () => {
+      notes[index].seed++
+      select(index)
+      play()
+    }
+    for (const b of $('rating').children)
+      b.onclick = () => {
+        notes[index].rating = b.textContent
+        sync()
+      }
+    $('results').onclick = () =>
+      link(
+        $('results'),
+        JSON.stringify(
+          notes.map((n, i) => ({ ...n, scene: n.revealed ? scenes[i].name : null })),
+          null,
+          2,
+        ),
+        'application/json',
+        'listening-notes.json',
+      )
+    $('results').href = '#'
+    select(0)
+  </script>
+</html>
