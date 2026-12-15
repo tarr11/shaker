@@ -37,6 +37,8 @@ pub struct Instrument {
     name: String,
     base: Object,
     tuned: Option<(String, f64, Object)>,
+    // Contact duration, peak force, lowest retained frequency, mode count, travel time.
+    pub measurements: [f64; 5],
 }
 
 impl Instrument {
@@ -93,6 +95,7 @@ impl Instrument {
                 &AIR,
             ),
             tuned: None,
+            measurements: [0.; 5],
         })
     }
 
@@ -178,6 +181,17 @@ impl Instrument {
         }
         // Compress the dry peak range for audition, retaining distance and room changes.
         let gain = (0.48 / peak(&hit.audio).powf(0.8)).min(0.89 / peak(&audio));
+        self.measurements = [
+            hit.contact_ms,
+            hit.peak_force,
+            obj.modes
+                .iter()
+                .map(|m| m.hz)
+                .reduce(f64::min)
+                .unwrap_or(0.),
+            obj.modes.len() as f64,
+            1000. * room.direct_distance() / AIR.speed,
+        ];
         Some(render::wav(&audio, gain))
     }
 }
@@ -211,6 +225,14 @@ mod wasm {
                 *m = Instrument::load(b);
                 m.is_some()
             })
+        })
+    }
+    #[unsafe(no_mangle)]
+    pub extern "C" fn measurement(index: usize) -> f64 {
+        CURRENT.with_borrow(|m| {
+            m.as_ref()
+                .and_then(|m| m.measurements.get(index).copied())
+                .unwrap_or(f64::NAN)
         })
     }
     #[unsafe(no_mangle)]

@@ -4,6 +4,10 @@ Open the [playground](https://douglastarr.com/shaker/). Tap the mug near its
 rim, then near the base. Use **Strike** to repeat the last impact. Try the
 same location with different materials or a different room.
 
+Under [What you’re hearing](https://douglastarr.com/shaker/#how), compare
+the steel and rubber strikers, two sizes, or the sound with and without
+reflections. Each comparison updates the instrument and plays the result.
+
 **WAV** saves the sound you hear (48 kHz, mono, 16-bit PCM). **Scene** saves
 the settings as JSON. Use **Open scene** to play that file again. Scenes refer
 to the three built-in objects by name and are specific to the playground.
@@ -82,4 +86,9 @@ worker.postMessage({
 
 The point is the horizontal fraction of the local radius (−1 to 1) and
 the height fraction (0 to 1). Size is a multiplier, speed is in m/s, and
-distance is in metres. The worker returns a WAV ArrayBuffer or an error.
+distance is in metres. On success the worker returns a WAV ArrayBuffer in `data.wav` and a
+`data.measurements` object. It reports total contact time (`contactMs`),
+peak force (`peakForceN`), lowest modeled resonance (`lowestHz`, zero
+if none), number of retained modes (`modes`) and time of flight for the
+direct path (`travelMs`). These are model predictions. The lowest mode
+can be barely audible for a particular strike. Failures return `data.error`.
