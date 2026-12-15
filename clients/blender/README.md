@@ -4,6 +4,9 @@ Give Shaker a Blender shot with a bouncing ball and a camera. It finds the
 landings in the evaluated animation and synthesizes stereo impacts. Moving
 a keyframe in Blender changes the next render. No server or add-on is needed.
 
+New to Shaker? [Follow the step-by-step Blender guide](../../docs/guides/blender.md)
+to inspect the hit frames and change how a panel sounds without touching its shader.
+
 ## Try the example
 
 Use Blender 4.0 (tested on 4.0.2), Python 3.10+, stable Rust and FFmpeg

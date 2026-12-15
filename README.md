@@ -6,6 +6,11 @@ Shaker is an open-source tool for creating sound with physics. **Our vision is
 a sound companion for Blender.** Animate a scene in Blender, then use Shaker
 to hear it from anywhere in the scene.
 
+## Hands-on guides
+
+- [Add impact sounds to a Blender shot](docs/guides/blender.md). Check the hit frames, swap glass for wood without changing the shader and render a synchronized movie.
+- [Teach Shaker a new material property](docs/guides/properties.md). Bind a surface measurement to a scrape, compare two boards and verify the result through the API.
+
 ## Try Blender auto-Foley
 
 [Render the bouncing-ball example](clients/blender/README.md) or bring your

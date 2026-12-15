@@ -67,6 +67,8 @@ the full definition for sharing.
 
 ## Define a property once
 
+For a complete exercise, [create a surface spacing property and test it on two boards](../docs/guides/properties.md).
+
 A [property definition](properties/surface-roughness.json) gives one number
 a meaning, unit and allowed range. For example, the surface roughness of a
 board describes the height variation along its surface in micrometres.
