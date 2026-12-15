@@ -1,6 +1,6 @@
 //! A small deterministic vocabulary for creating and revising recipes.
 //! Reject unknown words instead of pretending to have understood them.
-use super::{MATERIALS, Recipe, library};
+use super::{Recipe, library, materials};
 use crate::room::Room;
 
 pub fn spaces() -> Vec<(&'static str, Room)> {
@@ -74,7 +74,7 @@ pub fn describe(current: &Recipe, words: &str) -> Result<Recipe, String> {
             } else if object.replace(r).is_some() {
                 return Err("Use 'against' between two props".into());
             }
-        } else if MATERIALS.contains(&word) {
+        } else if materials::contains(word) {
             if material.replace(word).is_some() {
                 return Err("Specify one material for the primary prop".into());
             }

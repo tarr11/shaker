@@ -1,0 +1,14 @@
+{
+  "type": "shaker-material-1",
+  "id": "japanese-hinoki",
+  "label": "Japanese hinoki (illustrative)",
+  "author": "Shaker contributors",
+  "license": "Apache-2.0",
+  "source": "Illustrative softwood preset for testing. No measured hinoki sample or grain model.",
+  "density_kg_m3": 430,
+  "young_gpa": 9.0,
+  "poisson": 0.3,
+  "loss": 0.028,
+  "contact_young_gpa": 0.55,
+  "restitution": 0.4
+}

@@ -23,7 +23,11 @@ impl ar::Resolver for Inline {
 }
 
 pub(super) fn named_material(label: &str) -> Option<&'static str> {
-    let label = label.to_ascii_lowercase().replace("aluminum", "aluminium");
+    let label = label.to_ascii_lowercase();
+    if let Some(id) = super::materials::names().into_iter().find(|id| *id == label) {
+        return Some(id);
+    }
+    let label = label.replace("aluminum", "aluminium");
     super::MATERIALS.iter().copied().find(|m| label.contains(m))
 }
 

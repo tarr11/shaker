@@ -2,6 +2,14 @@
 
 Ask your coding agent to “Add sounds to this game. Respect the existing mixer and test a round.” Use the MCP adapter for local files, or call HTTP directly for a pipeline.
 
+## Use a shared material
+
+Call `soundlab_catalog` to see installed IDs. Use one in `set.material`,
+for example `{"preset":"bar","set":{"material":"japanese-hinoki"}}`.
+See the [JSON library](../materials/README.md) for local installation and
+validation. Restart the worker after an install. Share the material file
+with the recipe so another machine can resolve the same ID.
+
 ## Add sounds to a game
 
 For game projects, add `--project /path/to/game` to MCP setup. Call `soundlab_discover` first. It reads that directory locally, or the sound folder if no project is set. It never runs the game. Only the agent receives the report, which includes relative paths, handler names, signals and suggested designs. Source stays off the rendering service.

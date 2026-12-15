@@ -7,7 +7,7 @@ mod variations;
 mod game;
 use serde_json::json;
 use soundlab_physics::water::{self,Water};
-use soundlab_physics::studio::{MATERIALS, Recipe, STRIKERS, Studio, library};
+use soundlab_physics::studio::{materials, Recipe, STRIKERS, Studio, library};
 use soundlab_physics::studio::{gltf,usd, words};
 use std::path::Path;
 use std::{fs, io::Read};
@@ -155,10 +155,12 @@ fn main() {
     }
 }
 fn run() -> Result<(), String> {
+    materials::load().map_err(|e| format!("{e:#}"))?;
     let args = std::env::args().skip(1).collect::<Vec<_>>();
     let mut studio = Studio::default();
     match args.as_slice() {
         [] => serve(8371),
+        [cmd, rest @ ..] if cmd=="materials" => materials::command(rest).map_err(|e| format!("{e:#}")),
         [cmd] if cmd=="agent-worker" => {
             // Exit even if a client forcibly kills the MCP bridge.
             std::thread::spawn(|| {
@@ -315,7 +317,7 @@ fn route(req: &mut Request, s: &mut Studio) -> Result<Reply, String> {
             }
             "/materials" => {
                 let mut presets = serde_json::Map::new();
-                for name in MATERIALS {
+                for name in materials::names() {
                     let m = soundlab_physics::material::named(name).unwrap();
                     presets.insert(
                         name.into(),
@@ -341,7 +343,7 @@ fn route(req: &mut Request, s: &mut Studio) -> Result<Reply, String> {
             "/openapi.json" => Ok((JSON, include_bytes!("../../../docs/openapi.json").to_vec(),None)),
             "/library" => Ok((
                 JSON,
-                json!({"controls":soundlab_physics::studio::CONTROLS,"examples":EXAMPLES.iter().filter(|(_, file, _)| Path::new(file).is_file()).map(|item|item.0).collect::<Vec<_>>(),"rooms":words::spaces(),"recipes":library(),"materials":MATERIALS,"contacts":STRIKERS})
+                json!({"controls":soundlab_physics::studio::CONTROLS,"examples":EXAMPLES.iter().filter(|(_, file, _)| Path::new(file).is_file()).map(|item|item.0).collect::<Vec<_>>(),"rooms":words::spaces(),"recipes":library(),"materials":materials::names(),"contacts":STRIKERS})
                     .to_string()
                     .into_bytes(),
                 None,

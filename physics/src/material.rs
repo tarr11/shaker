@@ -32,6 +32,14 @@ const fn m(
 
 /// Prototype defaults from src/props.js, plus an illustrative brass alloy.
 pub fn named(name: &str) -> Option<Material> {
+    #[cfg(feature = "studio")]
+    if let Some(m) = crate::studio::materials::custom(name) {
+        return Some(m);
+    }
+    builtin(name)
+}
+
+pub(crate) fn builtin(name: &str) -> Option<Material> {
     Some(match name {
         "brass" => m(100e9, 0.34, 8500., 0.001, 100e9, 0.55),
         "steel" => m(200e9, 0.29, 7850.0, 0.002, 200e9, 0.6),

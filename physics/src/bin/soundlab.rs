@@ -27,6 +27,7 @@ fn main() {
 }
 
 fn run() -> Result<(), String> {
+    soundlab_physics::studio::materials::load().map_err(|e| format!("{e:#}"))?;
     let args: Vec<String> = std::env::args().skip(1).collect();
     let flag = |name: &str| {
         args.iter()

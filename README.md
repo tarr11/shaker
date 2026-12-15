@@ -18,6 +18,12 @@ contact list, WAV output and an optional synchronized movie.
 to hear a rotating wooden block hit two metal rods. Lengthen one rod in
 Blender and Shaker recalculates how it rings.
 
+## Share materials
+
+[Install a JSON material](materials/README.md) once and use its name in
+Blender, Studio, HTTP and MCP. Start from a built-in or export a preset
+from Studio’s **My materials**. Adding a material needs no code or rebuild.
+
 ## Where we want to take it
 
 Imagine giving your agent a Blender shot and one direction.

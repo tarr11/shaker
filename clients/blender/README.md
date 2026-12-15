@@ -64,6 +64,10 @@ under Object Properties → Custom Properties.
 | `shaker_role` | `sphere` for a moving solid ball or `striker` for a moving rigid mesh. Use `panel` for a stationary axis-aligned box or `mesh` for a stationary closed solid |
 | `shaker_material` | Optional override for the active material name, such as `oak`, `glass`, `brass` or `plastic`. See [materials](../../physics/src/material.rs). |
 
+You can also [install a material](../../materials/README.md). For example,
+set `shaker_material` to `japanese-hinoki` after installing the sample.
+The Foley renderer looks up the ID when rendering the JSON.
+
 For `striker`, give the object an optional **float** property `shaker_radius`
 in metres (default 0.005). It sets the local contact stiffness through the
 tip radius in the Hertz model. Mass comes from mesh volume and density.

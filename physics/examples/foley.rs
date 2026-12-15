@@ -122,6 +122,7 @@ fn solve(panel: &Panel) -> Result<Object> {
 }
 
 fn main() -> Result<()> {
+    soundlab_physics::studio::materials::load()?;
     let mut args = env::args().skip(1);
     let shot: Shot = serde_json::from_reader(BufReader::new(File::open(
         args.next().context("Expected shot.json")?,

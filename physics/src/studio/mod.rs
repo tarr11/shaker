@@ -8,6 +8,7 @@ pub mod gltf;
 mod inspect;
 pub use fit::{Measurement, Properties};
 mod library;
+pub mod materials;
 mod prepare;
 pub use prepare::Check;
 mod doublet;
@@ -137,7 +138,7 @@ impl Recipe {
             return Err("Wall must be 0–30% of the longest side".into());
         }
         if let Some(skin) = &self.facing {
-            if !self.shell || !MATERIALS.contains(&skin.material.as_str()) {
+            if !self.shell || !materials::contains(&skin.material) {
                 return Err("Choose a thin shell and a known facing material.".into());
             }
             if !(skin.thickness_mm >= 0.01 && self.wall_mm - 2. * skin.thickness_mm >= 0.05 - 1e-9)
@@ -172,7 +173,7 @@ impl Recipe {
             return Err("Hit point is outside the object bounds".into());
         }
         self.substance()?;
-        if !MATERIALS.contains(&self.material.as_str()) {
+        if !materials::contains(&self.material) {
             return Err("Unknown material".into());
         }
         match (&*self.striker, &self.partner) {
