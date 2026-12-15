@@ -10,6 +10,7 @@ to hear it from anywhere in the scene.
 
 - [Add impact sounds to a Blender shot](docs/guides/blender.md). Check the hit frames, swap glass for wood without changing the shader and render a synchronized movie.
 - [Teach Shaker a new material property](docs/guides/properties.md). Bind a surface measurement to a scrape, compare two boards and verify the result through the API.
+- [Create audio in ComfyUI](clients/comfyui/README.md). Load a brass strike or oak scrape workflow and connect Shaker to Preview Audio.
 
 ## Try Blender auto-Foley
 

@@ -1,0 +1,311 @@
+{
+  "id": "8e3091c6-e2c5-4c45-9294-f61b797ced01",
+  "revision": 0,
+  "last_node_id": 6,
+  "last_link_id": 5,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "ShakerMaterial",
+      "pos": [
+        50,
+        100
+      ],
+      "size": [
+        310,
+        125
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ShakerMaterial"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "material",
+          "type": "SHAKER_MATERIAL",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "widgets_values": [
+        "oak",
+        "{}"
+      ],
+      "widgets_values_named": {
+        "material_id": "oak",
+        "properties_json": "{}"
+      }
+    },
+    {
+      "id": 2,
+      "type": "ShakerObject",
+      "pos": [
+        400,
+        100
+      ],
+      "size": [
+        310,
+        125
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ShakerObject"
+      },
+      "inputs": [
+        {
+          "name": "material",
+          "type": "SHAKER_MATERIAL",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "object",
+          "type": "SHAKER_OBJECT",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "widgets_values": [
+        "board",
+        480
+      ],
+      "widgets_values_named": {
+        "preset": "board",
+        "size_mm": 480
+      }
+    },
+    {
+      "id": 3,
+      "type": "ShakerInteraction",
+      "pos": [
+        400,
+        310
+      ],
+      "size": [
+        310,
+        125
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ShakerInteraction"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "interaction",
+          "type": "SHAKER_INTERACTION",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "widgets_values": [
+        "scrape",
+        0.4,
+        "{\"load_n\":12,\"roughness_um\":45}"
+      ],
+      "widgets_values_named": {
+        "action": "scrape",
+        "speed_m_s": 0.4,
+        "controls_json": "{\"load_n\":12,\"roughness_um\":45}"
+      }
+    },
+    {
+      "id": 4,
+      "type": "ShakerEnvironment",
+      "pos": [
+        400,
+        530
+      ],
+      "size": [
+        310,
+        125
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ShakerEnvironment"
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "environment",
+          "type": "SHAKER_ENVIRONMENT",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "widgets_values": [
+        "dry",
+        0,
+        180
+      ],
+      "widgets_values_named": {
+        "room": "dry",
+        "spacing_cm": 0,
+        "facing_deg": 180
+      }
+    },
+    {
+      "id": 5,
+      "type": "ShakerRender",
+      "pos": [
+        790,
+        310
+      ],
+      "size": [
+        310,
+        125
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "ShakerRender"
+      },
+      "inputs": [
+        {
+          "name": "object",
+          "type": "SHAKER_OBJECT",
+          "link": 2
+        },
+        {
+          "name": "interaction",
+          "type": "SHAKER_INTERACTION",
+          "link": 3
+        },
+        {
+          "name": "environment",
+          "type": "SHAKER_ENVIRONMENT",
+          "link": 4
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": [
+            5
+          ]
+        },
+        {
+          "name": "recipe_json",
+          "type": "STRING",
+          "links": null
+        },
+        {
+          "name": "diagnostics_json",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        true
+      ],
+      "widgets_values_named": {
+        "normalize": true
+      }
+    },
+    {
+      "id": 6,
+      "type": "PreviewAudio",
+      "pos": [
+        1150,
+        310
+      ],
+      "size": [
+        310,
+        125
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "PreviewAudio"
+      },
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "links": null
+        }
+      ],
+      "widgets_values": [],
+      "widgets_values_named": {}
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      2,
+      0,
+      "SHAKER_MATERIAL"
+    ],
+    [
+      2,
+      2,
+      0,
+      5,
+      0,
+      "SHAKER_OBJECT"
+    ],
+    [
+      3,
+      3,
+      0,
+      5,
+      1,
+      "SHAKER_INTERACTION"
+    ],
+    [
+      4,
+      4,
+      0,
+      5,
+      2,
+      "SHAKER_ENVIRONMENT"
+    ],
+    [
+      5,
+      5,
+      0,
+      6,
+      0,
+      "AUDIO"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9,
+      "offset": [
+        416,
+        110
+      ]
+    },
+    "frontendVersion": "1.61.21"
+  },
+  "version": 0.4
+}
