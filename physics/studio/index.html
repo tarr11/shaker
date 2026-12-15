@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shaker · Prop studio</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" href="data:," />
+  <script type="importmap">
+    { "imports": { "three": "/three.module.js" } }
+  </script>
+  <header>
+    <div class="brand"><i></i> Shaker</div>
+    <span class="tag">Prop studio</span><b></b>
+    <button id="myProps">My props</button>
+    <button id="open">↑ Import <span>USD / GLB / OBJ / JSON</span></button>
+    <input type="file" id="file" hidden accept=".json,.obj,.usda,.usdc,.usd,.glb,.gltf" />
+    <button id="usd" title="Export the primary object as USDA">↓ USD</button>
+    <button id="save">Save recipe</button>
+  </header>
+  <dialog id="comparison">
+    <div class="dialogHead">
+      <h2>Resonance check</h2>
+      <button id="closePeaks">Close</button>
+    </div>
+    <p id="peakScore"></p>
+    <p>
+      Each recorded peak can match one mode within 2%. Choosing a first mode excludes it and lower
+      peaks from the score. A close pitch alone cannot identify a mode.
+    </p>
+    <div class="peakScroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Tap Hz</th>
+            <th>Model Hz</th>
+            <th>Error</th>
+            <th>Tap T60</th>
+            <th>Model T60</th>
+          </tr>
+        </thead>
+        <tbody id="peakMatches"></tbody>
+      </table>
+    </div>
+    <p>
+      Decay times in seconds. A dash means no estimate. Modes can be absent from a recording or fall
+      beyond the solve limit.
+    </p>
+    <button id="savePeaks">↓ Report and recipe</button>
+  </dialog>
+  <dialog id="resolutions">
+    <div class="dialogHead">
+      <h2>Compare resolution</h2>
+      <button id="closeRes">Close</button>
+    </div>
+    <p id="resNote" role="status"></p>
+    <div id="resTable"></div>
+    <p>
+      The same event is rendered twice. Listen at the original levels. The first modes can change
+      order. Agreement alone cannot establish accuracy.
+    </p>
+    <div class="exports">
+      <button id="resReport">↓ Comparison JSON</button><button id="useDetail">Use detailed</button>
+    </div>
+  </dialog>
+  <dialog id="collection">
+    <div class="dialogHead">
+      <h2>My props</h2>
+      <button id="closeCollection">Close</button>
+    </div>
+    <p>Saved in this browser. Download JSON to keep a portable copy.</p>
+    <form id="keep">
+      <input id="propName" maxlength="64" required aria-label="Saved name" /><button>
+        Keep a copy
+      </button>
+    </form>
+    <div id="items"></div>
+    <div id="compare" hidden>
+      <h2>Listening test</h2>
+      <p>Compare two saved recipes at their original levels. Choose the more convincing sound.</p>
+      <div class="exports"><button id="hearA">▶ A</button><button id="hearB">▶ B</button></div>
+      <div class="exports">
+        <button id="voteA">Prefer A</button><button id="tie">Tie</button
+        ><button id="voteB">Prefer B</button>
+      </div>
+      <p id="reveal" role="status"></p>
+    </div>
+    <div class="exports">
+      <button id="blind">Compare two</button><button id="verdicts">Export verdicts</button>
+    </div>
+    <p id="localStatus" role="status"></p>
+  </dialog>
+  <main>
+    <form id="describe">
+      <input
+        id="words"
+        aria-label="Describe a prop or change"
+        placeholder="Try “drop a brass bell in a glass hall” or “make it twice as large”"
+        maxlength="512"
+        required
+      /><button>Apply ↵</button>
+    </form>
+    <a href="/api" style="float: right; padding: 10px; color: var(--acid)">API ↗</a>
+    <details id="examples" hidden>
+      <summary>Examples</summary>
+      <div>
+        <a href="/game" target="_blank" rel="noopener">Play Chime Catch ↗</a>
+        <a href="/interactions" target="_blank" rel="noopener">Pieces and doors ↗</a>
+        <a href="/gait" target="_blank" rel="noopener">Hear a full stride ↗</a>
+        <a href="/footsteps" target="_blank" rel="noopener">Compare footsteps ↗</a>
+        <a href="/takes" target="_blank" rel="noopener">Agent comparison ↗</a>
+        <a href="/listen" target="_blank" rel="noopener">Listening desk ↗</a>
+        <a href="/Soundlab-WAV.zip" download>↓ WAV kit</a>
+        <a href="/Soundlab-Unreal.zip" download>↓ Unreal kit</a>
+      </div>
+    </details>
+    <a
+      href="/water"
+      target="_blank"
+      rel="noopener"
+      style="float: right; padding: 10px; color: var(--acid)"
+      >Water ↗</a
+    >
+    <nav id="shelf" aria-label="Prop library"></nav>
+    <p id="skipped" hidden role="status"></p>
+    <div id="sceneTools" hidden>
+      <select id="scene" aria-label="Imported mesh"></select>
+      <button id="saveScene">Save scene</button>
+      <button id="wavScene">↓ WAV scene</button>
+      <button id="bakeScene">↓ Unreal scene</button>
+    </div>
+    <div class="desk">
+      <section>
+        <div id="stage">
+          <div class="title">
+            <small id="label">01 / 14</small>
+            <h1 id="name">Bowl</h1>
+          </div>
+          <div id="viewTools">
+            <button
+              id="hearView"
+              title="Place the preview microphone one metre from the centre in this viewing direction"
+            >
+              Hear from here
+            </button>
+            <button id="inspect">Inspect solve</button>
+            <button id="home" title="Reset view">⟲ Reset view</button>
+          </div>
+          <div id="modePanel" hidden>
+            <select id="mode" aria-label="Vibration mode"></select
+            ><label><input type="checkbox" id="motion" /> Motion</label>
+          </div>
+          <div id="microphone" hidden>
+            <span id="micPosition"></span>
+            <button id="resetMic">Reset mic</button>
+          </div>
+          <div id="view"></div>
+          <div id="hint">
+            Click to strike &nbsp; · &nbsp; Drag to orbit &nbsp; · &nbsp; Scroll to zoom
+          </div>
+        </div>
+        <div id="meshReport" hidden>
+          <button id="dismissCheck">Close</button>
+          <strong>Source mesh</strong>
+          <p id="meshCounts"></p>
+          <p id="meshAdvice"></p>
+          <button id="cleanMesh" hidden>Apply cleanup</button>
+          <button id="restoreMesh" hidden>Undo cleanup</button>
+        </div>
+        <div id="monitor" hidden>
+          <button id="halt" aria-label="Stop preview">■</button>
+          <output id="decay"></output>
+          <label title="Adjust listening gain only. Exports keep their original levels."
+            ><input type="checkbox" id="match" /> Match peaks</label
+          >
+        </div>
+        <div id="warnings" hidden role="status"></div>
+        <div class="metrics">
+          <div>Mass<strong id="mass">—</strong></div>
+          <div>First mode<strong id="pitch">—</strong></div>
+          <div>Contact<strong id="contact">—</strong></div>
+          <div><span id="peakLabel">Peak at 1 m</span><strong id="peak">—</strong></div>
+        </div>
+      </section>
+      <aside>
+        <div class="settings-scroll">
+          <fieldset id="settings">
+            <legend>Object</legend>
+            <label>Material<select id="material"></select></label>
+            <button id="myMaterials">My materials</button>
+            <details id="properties">
+              <summary>Material properties</summary>
+              <label
+                >Stiffness
+                <div><input type="number" step="any" id="young_gpa" /> GPa</div></label
+              >
+              <label
+                >Density
+                <div><input type="number" step="any" id="density_kg_m3" /> kg/m³</div></label
+              >
+              <label
+                >Loss
+                <div><input type="number" step="any" id="loss" /></div
+              ></label>
+              <div class="exports">
+                <button id="resetMaterial">Reset</button
+                ><button id="saveMaterial">Save material</button>
+              </div>
+              <hr />
+              <h2>Fit from measurements</h2>
+              <p>Use the same object and resolution. Mass and decay are optional.</p>
+              <button id="recordTap">Record a tap</button>
+              <button id="measure">Measure a tap · WAV</button>
+              <input type="file" accept=".wav" id="recording" hidden />
+              <select id="peaks" aria-label="Recorded resonances" hidden></select>
+              <p id="caution" hidden>
+                Choose a peak only if it matches the first mode. A microphone can miss lower modes.
+              </p>
+              <label
+                >First mode
+                <div><input type="number" id="first_hz" step="any" /> Hz</div></label
+              >
+              <label
+                >Mass
+                <div><input type="number" id="grams" step="any" /> g</div></label
+              >
+              <label
+                >60 dB decay
+                <div><input type="number" id="t60" step="any" /> s</div></label
+              >
+              <button id="fit">Fit material</button>
+              <button id="comparePeaks" hidden>Compare resonances</button>
+              <p>For a single skin, use mass and density to estimate the wall instead.</p>
+              <button id="wallFit">Fit wall from mass</button>
+            </details>
+            <label
+              >Longest side
+              <div>
+                <input type="number" id="size_mm" min="20" max="2000" step="any" /> mm
+              </div></label
+            >
+            <details id="axes">
+              <summary>Shape dimensions</summary>
+              <label
+                >Width · X
+                <div>
+                  <input type="number" id="dimX" min="0.01" max="2000" step="any" /> mm
+                </div></label
+              >
+              <label
+                >Height · Y
+                <div>
+                  <input type="number" id="dimY" min="0.01" max="2000" step="any" /> mm
+                </div></label
+              >
+              <label
+                >Depth · Z
+                <div>
+                  <input type="number" id="dimZ" min="0.01" max="2000" step="any" /> mm
+                </div></label
+              >
+              <button id="reshape">Apply dimensions</button>
+              <button id="resetShape">Original proportions</button>
+              <p>
+                Axes follow the source model. Wall thickness stays fixed. Restoring proportions
+                keeps the current longest side.
+              </p>
+            </details>
+            <label
+              >Wall
+              <div><input type="number" id="wall_mm" min="0" step="any" /> mm</div></label
+            >
+            <p>Use 0 for a mesh with its own volume.</p>
+            <label
+              >Solver<select id="shell">
+                <option value="false">Solid grid</option>
+                <option value="true">Thin shell</option>
+              </select></label
+            >
+            <div id="foldControls" hidden>
+              <label
+                >Bonded skins<select id="skinMaterial">
+                  <option value="">None</option>
+                </select></label
+              >
+              <div id="skinFields" hidden>
+                <label
+                  >Each skin
+                  <div><input type="number" id="skinMm" min="0.01" step="any" /> mm</div></label
+                >
+                <p id="coreSize"></p>
+                <div id="crossSection" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <p>
+                  Wall thickness includes both skins. Material properties above describe the core.
+                </p>
+              </div>
+              <label
+                >Air inside<select id="sealed">
+                  <option value="false">Vented</option>
+                  <option value="true">Sealed</option>
+                </select></label
+              >
+              <label
+                >Crease stiffness
+                <div><input type="number" id="crease_n" min="0" step="any" /> N</div></label
+              >
+              <p>Zero welds all edges. Positive values soften sharp folds.</p>
+            </div>
+            <label
+              >Resolution<select id="detail">
+                <option value="false">Preview</option>
+                <option value="true">Detailed</option>
+              </select></label
+            >
+            <button id="checkMesh">Check source mesh</button>
+            <button id="compareRes">Compare preview and detailed</button>
+            <hr />
+            <h2>Impact</h2>
+            <label>Contact<select id="striker"></select></label>
+            <details id="tool">
+              <summary>Contact properties</summary>
+              <div id="toolFields"></div>
+              <button id="resetTool">Reset this contact</button>
+            </details>
+            <label>Speed <output id="speedValue"></output></label>
+            <input
+              id="speed"
+              aria-label="Impact speed"
+              type="range"
+              min="0.05"
+              max="4"
+              step="0.05"
+            />
+            <label id="fall" hidden
+              >Drop height
+              <div>
+                <input type="number" id="heightCm" min="0.013" max="81.577" step="any" /> cm
+              </div>
+            </label>
+            <hr />
+            <label
+              >Space<select id="space">
+                <option>Dry</option>
+                <option>Outdoors</option>
+                <option>Studio</option>
+                <option>Kitchen</option>
+                <option>Glass hall</option>
+              </select></label
+            >
+            <button id="editRoom">Design room</button>
+            <div id="listener" hidden>
+              <label>Distance <output id="metres"></output></label>
+              <input
+                id="distance"
+                aria-label="Distance in metres"
+                type="range"
+                min="0.5"
+                step="0.1"
+              />
+              <button id="ir">↓ Room response</button>
+            </div>
+          </fieldset>
+        </div>
+        <output id="playError" hidden class="error"></output>
+        <button type="button" id="play">▶ &nbsp; Strike</button>
+        <div class="exports">
+          <button id="wav" disabled>↓ WAV</button><button id="pack">↓ 12-hit pack</button
+          ><button id="unreal" title="Download Unreal Editor bank">↓ Unreal</button>
+        </div>
+      </aside>
+    </div>
+    <footer>
+      <span id="status" role="status">Loading props…</span
+      ><span>48 kHz &nbsp; / &nbsp; 24-bit <span id="channelCount">mono</span></span>
+    </footer>
+  </main>
+  <script type="module" src="/studio.js"></script>
+</html>

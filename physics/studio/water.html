@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shaker · Water</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    :root {
+      --acid: #93e6ff;
+    }
+    a {
+      color: var(--acid);
+    }
+    section,
+    aside {
+      padding: 24px;
+    }
+    h1 {
+      font-size: 42px;
+      text-transform: capitalize;
+      letter-spacing: -2px;
+      margin: 10px 0;
+    }
+    #graph {
+      width: 100%;
+      height: 260px;
+      margin: 16px 0;
+    }
+    #controls label {
+      justify-content: space-between;
+      margin: 13px 0;
+    }
+    #controls input {
+      border: 1px solid #494c46;
+      padding: 8px;
+      width: 115px;
+    }
+    #controls select {
+      width: 136px;
+    }
+    #actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: auto;
+    }
+    #listen {
+      background: var(--acid);
+      color: #102631;
+      font-weight: bold;
+      min-width: 112px;
+    }
+    #message {
+      min-height: 38px;
+      color: var(--acid);
+    }
+    #stats,
+    p {
+      color: var(--mute);
+      line-height: 1.5;
+    }
+    @media (max-width: 500px) {
+      nav button {
+        padding: 9px 13px;
+      }
+      section,
+      aside {
+        padding: 16px;
+      }
+      #graph {
+        height: 180px;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand"><i></i> Shaker</div>
+    <span class="tag">Water · Experimental</span><b></b><a href="/">Prop studio</a>
+  </header>
+  <main>
+    <nav id="presets" aria-label="Water presets"></nav>
+    <div class="desk">
+      <section>
+        <small>BUBBLE RESONANCE &nbsp; / &nbsp; EXPERIMENTAL</small>
+        <h1 id="name">Water</h1>
+        <div id="stats"></div>
+        <canvas id="graph" aria-label="Sample of bubbles grouped by resonant frequency"></canvas>
+        <div id="message" role="status"></div>
+        <div id="actions">
+          <button id="listen">▶ Listen</button><button id="vary">New seed</button
+          ><button id="wav" disabled>↓ WAV</button> <button id="pack">↓ 4 dry takes</button
+          ><button id="unreal">↓ Unreal</button>
+        </div>
+      </section>
+      <aside id="controls">
+        <small>WATER SOURCE</small>
+        <div id="params"></div>
+        <label
+          >Space<select id="space">
+            <option>Dry · 1 m</option>
+          </select></label
+        >
+        <button id="editRoom">Design room</button>
+        <button id="save">Save recipe</button> <button id="load">Open recipe</button>
+        <input type="file" id="file" accept=".json" hidden />
+      </aside>
+    </div>
+    <p>
+      Each point represents a vibrating air bubble. Larger bubbles ring lower. Flow repeats
+      continuously. Preview gain is adjusted for listening. The WAV preserves the model’s estimated
+      level.
+    </p>
+  </main>
+  <script type="module" src="/water.js"></script>
+</html>

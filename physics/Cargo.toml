@@ -1,0 +1,22 @@
+[package]
+name = "soundlab-physics"
+version = "0.1.0"
+license = "Apache-2.0"
+edition = "2024"
+description = "Physics core for Shaker: vibration modes of objects, contact, radiation, rendering to audio"
+publish = false
+
+[dependencies]
+anyhow = "1.0.105"
+base64 = "0.22"
+faer = "0.24"
+gltf = { version = "1.4.1", default-features = false, features = ["names", "utils"] }
+hound = "3.5.1"
+openusd = "0.9"
+openusd-schemas = { version = "0.9", features = ["geom"] }
+rayon = "1"
+rustfft = "6.4.1"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+tiny_http = "0.12.0"
+zip = { version = "4", default-features = false }

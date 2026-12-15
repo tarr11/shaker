@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Chime Catch</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #f9efcf;
+        background: radial-gradient(ellipse at 50% 23%, #19323e, #07121e 78%);
+        min-height: 100vh;
+        font:
+          16px/1.45 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(94vw, 680px);
+        margin: auto;
+        padding: 20px 0;
+      }
+      header,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      h1 {
+        font:
+          italic bold clamp(30px, 6vw, 46px) Georgia,
+          serif;
+        letter-spacing: -0.04em;
+        margin: 4px 0 12px;
+      }
+      button {
+        font: 600 15px system-ui;
+        cursor: pointer;
+        color: inherit;
+        background: #17323d;
+        border: 1px solid #42606c;
+        padding: 10px 15px;
+        border-radius: 30px;
+      }
+      button:focus-visible {
+        outline: 3px solid #ffdf83;
+      }
+      #stage {
+        position: relative;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 1px solid #44606a;
+        box-shadow: 0 14px 50px #0003;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        touch-action: none;
+      }
+      #score {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        background: #051624bb;
+        border: 1px solid #748c9244;
+        border-radius: 25px;
+        padding: 6px 14px;
+        font-variant-numeric: tabular-nums;
+        pointer-events: none;
+      }
+      #intro {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        background: linear-gradient(#06132105, #06132142);
+      }
+      #intro[hidden] {
+        display: none;
+      }
+      #panel {
+        max-width: 88%;
+        padding: 20px 24px;
+        text-align: center;
+        background: #0c2231f5;
+        border: 1px solid #7e9b9e80;
+        border-radius: 18px;
+        box-shadow: 0 10px 45px #0004;
+      }
+      h2 {
+        margin: 0;
+        font:
+          600 clamp(20px, 4vw, 29px) Georgia,
+          serif;
+      }
+      p {
+        margin: 8px 0 16px;
+        color: #c2d6d9;
+        font-size: 14px;
+      }
+      #start {
+        background: #ffd277;
+        color: #232338;
+        border: none;
+        padding: 12px 28px;
+      }
+      footer {
+        color: #a4c3c8;
+        font-size: 14px;
+        margin: 16px 4px;
+      }
+      #last {
+        color: #ffda91;
+        text-align: right;
+      }
+      @media (max-width: 480px) {
+        #panel {
+          padding: 13px;
+        }
+        p {
+          font-size: 13px;
+          margin: 6px 0 10px;
+        }
+        #score {
+          top: 9px;
+          left: 10px;
+          font-size: 13px;
+        }
+        footer {
+          font-size: 12px;
+        }
+        main {
+          padding: 10px 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Chime Catch</h1>
+        <button id="mute" aria-pressed="false">Sound on</button>
+      </header>
+      <div id="stage">
+        <canvas
+          width="1280"
+          height="1040"
+          aria-label="Move the cart under falling bells with the arrow keys or drag across the water."
+        ></canvas>
+        <div id="score">Caught 0 / 10</div>
+        <div id="intro">
+          <div id="panel">
+            <h2 id="title">Catch the falling bells</h2>
+            <p id="tip">Drag the cart or use ← →. Keep ten bells out of the water.</p>
+            <button id="start">Play</button>
+          </div>
+        </div>
+      </div>
+      <footer>
+        <span>Drag or use ← → to move</span><span id="last" role="status">Ready</span>
+      </footer>
+    </main>
+    <script>
+      const { events, sounds } = /*GAME*/ null
+      const $ = (id) => document.getElementById(id)
+      const canvas = document.querySelector('canvas')
+      const ctx = canvas.getContext('2d')
+      ctx.scale(2, 2)
+      /*PLAYER*/
+      let audio,
+        master,
+        player,
+        muted = false
+      async function unlock() {
+        if (!player) {
+          audio = new AudioContext()
+          master = audio.createGain()
+          master.gain.value = muted ? 0 : 0.65
+          master.connect(audio.destination)
+          player = createSoundlabPlayer({ events, sounds, output: master, volume: 1, maxVoices: 6 })
+        }
+        await player.unlock()
+      }
+      function silence() {
+        player?.stopAll()
+      }
+      function stop(key) {
+        player?.stop(key)
+      }
+      function sound(key, speed = 0, x = 320) {
+        if (!muted) player?.play(key, { speed, pan: (x - 320) / 400 })
+      }
+      $('mute').onclick = () => {
+        muted = !muted
+        if (muted) silence()
+        else if (playing)
+          unlock().catch(() => {
+            $('last').textContent = 'Audio unavailable'
+          })
+        if (master) master.gain.value = muted ? 0 : 0.65
+        $('mute').textContent = muted ? 'Sound off' : 'Sound on'
+        $('mute').setAttribute('aria-pressed', muted)
+      }
+
+      let cart = 320,
+        target = 320,
+        playing = false,
+        score = 0,
+        turn = 0,
+        bell = null,
+        particles = [],
+        clock = 0,
+        next = 0,
+        previous = 0
+      const held = new Set()
+      const clamp = (x) => Math.max(59, Math.min(581, x))
+      const lanes = [320, 120, 480, 218, 554, 330, 90, 450, 265, 520]
+      function reset() {
+        silence()
+        turn = score = next = 0
+        target = cart = 320
+        particles = []
+        bell = null
+        held.clear()
+        playing = true
+        $('intro').hidden = true
+        $('score').textContent = 'Caught 0 / 10'
+        $('last').textContent = 'Look up!'
+        sound('round.start')
+      }
+      $('start').onclick = async () => {
+        $('start').disabled = true
+        $('start').textContent = 'Loading…'
+        try {
+          if (!muted) await unlock()
+          reset()
+        } catch {
+          $('tip').textContent = 'Tap again to enable audio, or mute to play silently.'
+        } finally {
+          $('start').disabled = false
+          $('start').textContent = 'Play again'
+        }
+      }
+      function point(e) {
+        const rect = canvas.getBoundingClientRect()
+        target = clamp(((e.clientX - rect.left) * 640) / rect.width)
+      }
+      canvas.onpointerdown = (e) => {
+        canvas.setPointerCapture(e.pointerId)
+        point(e)
+      }
+      canvas.onpointermove = (e) => {
+        if (canvas.hasPointerCapture(e.pointerId) || e.pointerType === 'mouse') point(e)
+      }
+      window.onkeydown = (e) => {
+        if (playing && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault()
+          held.add(e.key)
+        }
+      }
+      window.onkeyup = (e) => held.delete(e.key)
+      window.onblur = () => {
+        held.clear()
+        target = cart
+        stop('cart.move')
+      }
+      document.onvisibilitychange = () => {
+        previous = 0
+        if (document.hidden) silence()
+      }
+      function step(dt) {
+        clock += dt
+        particles = particles.filter((p) => {
+          p.x += p.vx * dt
+          p.vy += 520 * dt
+          p.y += p.vy * dt
+          p.life -= dt
+          return p.life > 0
+        })
+        if (!playing) return
+        const direction = Number(held.has('ArrowRight')) - Number(held.has('ArrowLeft'))
+        if (direction) target = clamp(cart + direction * 520 * dt)
+        const move = Math.max(-520 * dt, Math.min(520 * dt, target - cart))
+        cart += move
+        if (Math.abs(move) > 0.05) sound('cart.move', 0, cart)
+        else stop('cart.move')
+        if (!bell) {
+          next -= dt
+          if (next > 0) return
+          if (turn === 10) {
+            playing = false
+            stop('cart.move')
+            sound('round.finish')
+            $('title').textContent = score + ' of 10 bells caught'
+            $('tip').textContent =
+              score === 10 ? 'A perfect run.' : 'Try moving before the next bell falls.'
+            $('intro').hidden = false
+            $('last').textContent = 'Round complete'
+            return
+          }
+          bell = { x: lanes[turn], y: -24, v: 25, g: 300 + turn * 36 }
+        }
+        const b = bell
+        b.v += b.g * dt
+        b.y += b.v * dt
+        const caught = b.y >= 370 && b.y < 400 && Math.abs(cart - b.x) <= 58
+        if (!caught && b.y < 458) return
+        if (caught) {
+          score++
+          sound('chime.catch', b.v / 350, b.x)
+          $('score').textContent = 'Caught ' + score + ' / 10'
+          $('last').textContent = 'Brass bell · caught'
+        } else {
+          sound('chime.miss', 0, b.x)
+          $('last').textContent = 'Splash · missed'
+        }
+        for (let i = 0; i < 20; i++) {
+          const angle = (Math.PI * (i + 0.5)) / 20
+          particles.push({
+            x: b.x,
+            y: b.y,
+            vx: Math.cos(angle) * (70 + (i % 4) * 38),
+            vy: -Math.sin(angle) * (110 + (i % 5) * 39),
+            life: 0.45 + (i % 4) * 0.09,
+            color: caught ? '#ffe18f' : '#80ebff',
+          })
+        }
+        bell = null
+        turn++
+        next = turn === 10 ? 0.7 : 0.22
+      }
+      function circle(x, y, r, color) {
+        ctx.beginPath()
+        ctx.arc(x, y, r, 0, Math.PI * 2)
+        ctx.fillStyle = color
+        ctx.fill()
+      }
+      function rect(x, y, w, h, color, r = 0) {
+        ctx.fillStyle = color
+        ctx.beginPath()
+        ctx.roundRect(x, y, w, h, r)
+        ctx.fill()
+      }
+      function shade(x, y, x2, y2, colors) {
+        const grad = ctx.createLinearGradient(x, y, x2, y2)
+        colors.forEach((c, i) => grad.addColorStop(i / (colors.length - 1), c))
+        return grad
+      }
+      const sky = shade(0, 0, 0, 455, ['#12263f', '#345c77', '#e48a7b', '#ffc576'])
+      const sea = shade(0, 453, 0, 520, ['#357484', '#17364e', '#0c2538'])
+      function drawBell(x, y, size, angle) {
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.rotate(angle)
+        ctx.scale(size, size)
+        circle(0, -18, 6, '#fbd280')
+        circle(0, -18, 3, '#754939')
+        circle(0, 15, 6, '#d58435')
+        ctx.fillStyle = shade(-21, 0, 20, 0, [
+          '#b86022',
+          '#ffbe43',
+          '#fff7aa',
+          '#ffcf5a',
+          '#cd7726',
+          '#ffdc68',
+        ])
+        ctx.beginPath()
+        ctx.moveTo(-21, 12)
+        ctx.bezierCurveTo(-10, 2, -19, -17, 0, -17)
+        ctx.bezierCurveTo(19, -17, 10, 2, 21, 12)
+        ctx.fill()
+        rect(-22, 10, 44, 5, '#ffda70', 2)
+        rect(-20, 15, 40, 2, '#7b4d33', 1)
+        ctx.restore()
+      }
+      function draw() {
+        rect(0, 0, 640, 520, sky)
+        for (let i = 0; i < 70; i++)
+          circle((i * 227) % 641, (i * i * 13) % 180, i % 7 === 0 ? 1.3 : 0.7, '#edf4eb9a')
+        const glow = ctx.createRadialGradient(490, 124, 36, 490, 124, 106)
+        glow.addColorStop(0, '#ffd69c40')
+        glow.addColorStop(1, '#ffd69c00')
+        circle(490, 124, 106, glow)
+        circle(490, 124, 37, '#ffe0ad')
+        for (let layer = 0; layer < 3; layer++) {
+          ctx.beginPath()
+          ctx.moveTo(0, 460)
+          for (let x = 0; x <= 650; x += 10)
+            ctx.lineTo(
+              x,
+              280 +
+                layer * 58 +
+                Math.sin(x / 75 + layer) * 46 +
+                Math.sin(x / 21 + layer) * 8 -
+                Math.abs(x - 320) * 0.16,
+            )
+          ctx.lineTo(650, 460)
+          ctx.fillStyle = ['#644e6470', '#394766', '#263e54'][layer]
+          ctx.fill()
+        }
+        for (let i = 0; i < 34; i++) {
+          const x = i * 20
+          const h = 20 + ((i * 47) % 57)
+          rect(x, 460 - h, 24, h, '#172f43')
+          if (i % 3 === 0) rect(x + 7, 445 - h, 5, 16, '#172f43')
+          for (let n = 0; n < 3; n++) if ((i + n) % 4) rect(x + 4 + n * 5, 470 - h, 2, 4, '#ffbf7b')
+        }
+        rect(0, 454, 640, 66, sea)
+        for (let n = 0; n < 90; n++) {
+          const x = (n * 79 + Math.sin(clock + n) * 6) % 640
+          rect(
+            x,
+            456 + ((n * 17) % 63),
+            5 + (n % 19),
+            1,
+            Math.abs(x - 490) < 35 ? '#efbb76aa' : '#77b3c090',
+          )
+        }
+        for (const x of [22, 175, 460, 613]) {
+          rect(x, 426, 10, 42, '#0c2231')
+          rect(x, 462, 10, 5, '#487481')
+        }
+        rect(0, 426, 640, 6, '#071a2a')
+        rect(0, 424, 640, 2, '#89b5b9')
+        for (const x of [cart - 35, cart + 35]) {
+          circle(x, 414, 11, '#091925')
+          circle(x, 414, 8, '#6698a1')
+          circle(x, 414, 4, '#183e4d')
+          circle(x + Math.sin(cart / 11) * 5, 414 + Math.cos(cart / 11) * 5, 2, '#fbd586')
+        }
+        rect(cart - 51, 380, 102, 27, '#0b222f', 8)
+        rect(cart - 49, 379, 98, 23, shade(0, 379, 0, 402, ['#45d1bc', '#128d8e']), 7)
+        rect(cart - 58, 374, 116, 9, '#85f8d4', 4)
+        rect(cart - 54, 382, 108, 4, '#17727a', 2)
+        for (let i = 0; i < 10; i++)
+          circle(cart - 36 + i * 8, 393, 2.6, i < score ? '#ffe882' : '#146b6f')
+        if (bell) drawBell(bell.x, bell.y, 1, Math.sin(clock * 7) * 0.14)
+        else if (!playing) drawBell(320, 87, 1.45, Math.sin(clock * 2) * 0.2)
+        for (const p of particles) circle(p.x, p.y, Math.min(3, p.life * 10), p.color)
+      }
+      function frame(t) {
+        const dt = previous ? Math.min((t - previous) / 1000, 0.05) : 0
+        previous = t
+        if (!document.hidden) {
+          step(dt)
+          draw()
+        }
+        requestAnimationFrame(frame)
+      }
+      requestAnimationFrame(frame)
+    </script>
+  </body>
+</html>

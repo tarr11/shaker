@@ -1,0 +1,1620 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Shaker",
+    "version": "1.2.0"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/v1/catalog": {
+      "get": {
+        "operationId": "soundlab_catalog",
+        "summary": "List presets and control ranges",
+        "responses": {
+          "200": {
+            "description": "List presets and control ranges",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        }
+      }
+    },
+    "/v1/recipe": {
+      "post": {
+        "operationId": "soundlab_recipe",
+        "summary": "Resolve a portable recipe",
+        "responses": {
+          "200": {
+            "description": "Resolve a portable recipe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Design"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/render": {
+      "post": {
+        "operationId": "soundlab_render",
+        "summary": "Audition a take",
+        "responses": {
+          "200": {
+            "description": "Audition a take",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "X-Soundlab": {
+                "description": "JSON diagnostics",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Design"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bank": {
+      "post": {
+        "operationId": "soundlab_bank",
+        "summary": "Export dry WAVs",
+        "responses": {
+          "200": {
+            "description": "Export dry WAVs",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Design"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/unreal": {
+      "post": {
+        "operationId": "soundlab_unreal",
+        "summary": "Export an Unreal bank",
+        "responses": {
+          "200": {
+            "description": "Export an Unreal bank",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Design"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ir": {
+      "post": {
+        "operationId": "soundlab_ir",
+        "summary": "Export a room response",
+        "responses": {
+          "200": {
+            "description": "Export a room response",
+            "content": {
+              "audio/wav": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Design"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/usd": {
+      "post": {
+        "operationId": "soundlab_usd",
+        "summary": "Export a prop as USDA",
+        "responses": {
+          "200": {
+            "description": "Export a prop as USDA",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Design"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/variations": {
+      "post": {
+        "operationId": "soundlab_variations",
+        "summary": "Render 2\u20136 named takes with an offline listening page, manifest, WAVs and recipes",
+        "responses": {
+          "200": {
+            "description": "Render 2\u20136 named takes with an offline listening page, manifest, WAVs and recipes",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Variations"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/inspect": {
+      "post": {
+        "operationId": "soundlab_inspect",
+        "summary": "Inspect prop mass, mode frequencies and T60 decay times",
+        "responses": {
+          "200": {
+            "description": "Inspect prop mass, mode frequencies and T60 decay times",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Inspection"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Design"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fit": {
+      "post": {
+        "operationId": "soundlab_fit",
+        "summary": "Fit wall thickness or bulk properties. Returns fit and recipe.",
+        "responses": {
+          "200": {
+            "description": "Fit wall thickness or bulk properties. Returns fit and recipe.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fitted"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Fit"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/compare-peaks": {
+      "post": {
+        "operationId": "soundlab_compare-peaks",
+        "summary": "Check observed peaks against solved resonances",
+        "responses": {
+          "200": {
+            "description": "Check observed peaks against solved resonances",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Compared"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Comparison"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/import/obj": {
+      "post": {
+        "operationId": "soundlab_import_obj",
+        "summary": "Read one OBJ as a recipe in entries",
+        "responses": {
+          "200": {
+            "description": "Read one OBJ as a recipe in entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Imported"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Obj"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/measure": {
+      "post": {
+        "operationId": "soundlab_measure",
+        "summary": "Measure up to twenty peaks from a WAV",
+        "responses": {
+          "200": {
+            "description": "Measure up to twenty peaks from a WAV",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Measured"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/import/usd": {
+      "post": {
+        "operationId": "soundlab_import_usd",
+        "summary": "Read USD meshes into entries",
+        "responses": {
+          "200": {
+            "description": "Read USD meshes into entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Imported"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/import/gltf": {
+      "post": {
+        "operationId": "soundlab_import_gltf",
+        "summary": "Read GLB or self-contained glTF meshes into entries",
+        "responses": {
+          "200": {
+            "description": "Read GLB or self-contained glTF meshes into entries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Imported"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/resize": {
+      "post": {
+        "operationId": "soundlab_resize",
+        "summary": "Resize a prop uniformly for a target resonance or mass and verify the result",
+        "responses": {
+          "200": {
+            "description": "Resize a prop uniformly for a target resonance or mass and verify the result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resized"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Resize"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/scene": {
+      "post": {
+        "operationId": "soundlab_scene",
+        "summary": "Bake a group of props. Check scene.json for individual failures.",
+        "responses": {
+          "200": {
+            "description": "Bake a group of props. Check scene.json for individual failures.",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Scene"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/examples": {
+      "get": {
+        "operationId": "soundlab_examples",
+        "summary": "List editable listening examples",
+        "responses": {
+          "200": {
+            "description": "List editable listening examples",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Examples"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        }
+      }
+    },
+    "/v1/game": {
+      "post": {
+        "operationId": "soundlab_game",
+        "summary": "Bake game event bindings, selected speed tiers, seeded gait or water takes and loopable WAVs",
+        "responses": {
+          "200": {
+            "description": "Bake game event bindings, selected speed tiers, seeded gait or water takes and loopable WAVs",
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Invalid"
+          },
+          "503": {
+            "$ref": "#/components/responses/Busy"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Game"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Design": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "preset": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "room": {
+            "type": "string",
+            "enum": ["dry", "Outdoors", "Studio", "Kitchen", "Glass hall"]
+          },
+          "dimensions_mm": {
+            "type": "array",
+            "items": {
+              "type": ["number", "null"]
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "set": {
+            "$ref": "#/components/schemas/Changes"
+          },
+          "example": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$",
+            "description": "Listening example id from /v1/examples"
+          }
+        },
+        "anyOf": [
+          {
+            "required": ["preset"]
+          },
+          {
+            "required": ["recipe"]
+          },
+          {
+            "required": ["description"]
+          },
+          {
+            "required": ["example"]
+          }
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": ["preset", "recipe"]
+            },
+            {
+              "required": ["example", "preset"]
+            },
+            {
+              "required": ["example", "recipe"]
+            }
+          ]
+        },
+        "example": {
+          "preset": "bar",
+          "set": {
+            "material": "brass",
+            "striker": "rod"
+          }
+        }
+      },
+      "Changes": {
+        "type": "object",
+        "description": "Top-level recipe field replacements",
+        "properties": {
+          "size_mm": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 2000
+          },
+          "wall_mm": {
+            "type": "number",
+            "minimum": 0,
+            "description": "At most 30% of longest side. Zero uses the existing volume."
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 4,
+            "description": "Metres per second"
+          },
+          "radius_mm": {
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 5
+          },
+          "spread": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "height_m": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 12
+          },
+          "volume_ml": {
+            "type": "number",
+            "minimum": 0.001,
+            "maximum": 10000
+          },
+          "air_percent": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 20
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 12
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "material": {
+            "type": "string"
+          },
+          "striker": {
+            "type": "string",
+            "enum": [
+              "mallet",
+              "knuckle",
+              "step",
+              "gait",
+              "peg",
+              "latch",
+              "rod",
+              "floor",
+              "drop",
+              "rattle",
+              "roll",
+              "rub",
+              "scrape",
+              "pair"
+            ]
+          },
+          "shell": {
+            "type": "boolean"
+          },
+          "sealed": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "boolean"
+          },
+          "point": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": -0.51,
+              "maximum": 0.51
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "receiver": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "crease_n": {
+            "type": "number"
+          },
+          "contacts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "number"
+              }
+            }
+          },
+          "partner": {
+            "type": "object",
+            "description": "A complete second prop recipe when striker is pair"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "young_gpa": {
+                    "type": "number"
+                  },
+                  "density_kg_m3": {
+                    "type": "number"
+                  },
+                  "loss": {
+                    "type": "number"
+                  }
+                },
+                "required": ["young_gpa", "density_kg_m3", "loss"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "facing": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "material": {
+                    "type": "string"
+                  },
+                  "thickness_mm": {
+                    "type": "number"
+                  }
+                },
+                "required": ["material", "thickness_mm"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "size": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "source": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "listener": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "absorption": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 6,
+                    "maxItems": 6
+                  },
+                  "stereo": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "spacing_cm": {
+                        "type": "number"
+                      },
+                      "facing_deg": {
+                        "type": "number"
+                      }
+                    },
+                    "required": ["spacing_cm", "facing_deg"]
+                  }
+                },
+                "required": ["size", "source", "listener", "absorption"]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "Take": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "preset": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "room": {
+            "type": "string",
+            "enum": ["dry", "Outdoors", "Studio", "Kitchen", "Glass hall"]
+          },
+          "dimensions_mm": {
+            "type": "array",
+            "items": {
+              "type": ["number", "null"]
+            },
+            "minItems": 3,
+            "maxItems": 3
+          },
+          "set": {
+            "$ref": "#/components/schemas/Changes"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "example": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$",
+            "description": "Listening example id from /v1/examples"
+          }
+        },
+        "required": ["label"]
+      },
+      "Variations": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/Design"
+          },
+          "takes": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/components/schemas/Take"
+            }
+          }
+        },
+        "required": ["takes"],
+        "description": "With a base, each take can only include label, set, room and dimensions_mm. Otherwise supply a complete design per take.",
+        "example": {
+          "base": {
+            "preset": "bar",
+            "set": {
+              "material": "brass",
+              "striker": "rod"
+            }
+          },
+          "takes": [
+            {
+              "label": "Original"
+            },
+            {
+              "label": "Short",
+              "set": {
+                "size_mm": 250
+              }
+            },
+            {
+              "label": "Long",
+              "set": {
+                "size_mm": 500
+              }
+            }
+          ]
+        }
+      },
+      "Fit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "design": {
+            "$ref": "#/components/schemas/Design"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["wall", "material"]
+          },
+          "mass_kg": {
+            "type": "number"
+          },
+          "first_hz": {
+            "type": "number"
+          },
+          "t60_seconds": {
+            "type": "number"
+          }
+        },
+        "required": ["mode", "design"],
+        "oneOf": [
+          {
+            "properties": {
+              "mode": {
+                "const": "wall"
+              }
+            },
+            "required": ["mass_kg"],
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["first_hz"]
+                },
+                {
+                  "required": ["t60_seconds"]
+                }
+              ]
+            }
+          },
+          {
+            "properties": {
+              "mode": {
+                "const": "material"
+              }
+            },
+            "required": ["first_hz"]
+          }
+        ]
+      },
+      "Peak": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "hz": {
+            "type": "number"
+          },
+          "relative_db": {
+            "type": "number"
+          },
+          "t60_seconds": {
+            "type": ["number", "null"]
+          }
+        },
+        "required": ["hz", "relative_db"]
+      },
+      "Comparison": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "design": {
+            "$ref": "#/components/schemas/Design"
+          },
+          "peaks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Peak"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "anchor": {
+            "type": ["integer", "null"],
+            "minimum": 0,
+            "description": "Index of verified first mode. Excludes it and lower peaks from scoring."
+          }
+        },
+        "required": ["design", "peaks"]
+      },
+      "Obj": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "obj": {
+            "type": "string"
+          }
+        },
+        "required": ["name", "obj"]
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": ["invalid_request", "busy"]
+              },
+              "message": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean"
+              }
+            },
+            "required": ["code", "message", "retryable"]
+          }
+        },
+        "required": ["error"]
+      },
+      "Resize": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "design": {
+            "$ref": "#/components/schemas/Design"
+          },
+          "mass_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "first_hz": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 20000
+          }
+        },
+        "required": ["design"],
+        "oneOf": [
+          {
+            "required": ["mass_kg"]
+          },
+          {
+            "required": ["first_hz"]
+          }
+        ],
+        "example": {
+          "design": {
+            "preset": "bar",
+            "set": {
+              "material": "brass"
+            }
+          },
+          "first_hz": 880
+        }
+      },
+      "Scene": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "enum": ["wav", "unreal"],
+            "type": "string"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 512
+                },
+                "design": {
+                  "$ref": "#/components/schemas/Design"
+                }
+              },
+              "required": ["path", "design"],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 32
+          }
+        },
+        "required": ["format", "entries"],
+        "additionalProperties": false,
+        "example": {
+          "format": "wav",
+          "entries": [
+            {
+              "path": "/Room/Beam",
+              "design": {
+                "preset": "bar"
+              }
+            }
+          ]
+        }
+      },
+      "Recipe": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "obj": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "size_mm": {
+            "type": "number"
+          },
+          "wall_mm": {
+            "type": "number"
+          },
+          "striker": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        },
+        "description": "Portable Studio JSON. Props include OBJ geometry. Water recipes include kind. Keep all fields when sending a recipe back."
+      },
+      "Catalog": {
+        "type": "object",
+        "properties": {
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "rooms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "water": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "strikers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "controls": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            }
+          }
+        }
+      },
+      "Inspection": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "mass_kg": {
+            "type": "number"
+          },
+          "size_mm": {
+            "type": "number"
+          },
+          "modes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hz": {
+                  "type": "number"
+                },
+                "t60": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "limited": {
+            "type": "boolean"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Measured": {
+        "type": "object",
+        "properties": {
+          "peaks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Peak"
+            }
+          }
+        }
+      },
+      "Imported": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "string"
+                },
+                "recipe": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Resized": {
+        "type": "object",
+        "properties": {
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "before": {
+            "type": "object"
+          },
+          "after": {
+            "type": "object"
+          },
+          "target": {
+            "type": "number"
+          },
+          "metric": {
+            "type": "string"
+          },
+          "scale": {
+            "type": "number"
+          },
+          "error_percent": {
+            "type": "number"
+          },
+          "within_one_percent": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Compared": {
+        "type": "object",
+        "properties": {
+          "matched": {
+            "type": "integer"
+          },
+          "scored": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "Fitted": {
+        "type": "object",
+        "properties": {
+          "recipe": {
+            "$ref": "#/components/schemas/Recipe"
+          },
+          "fit": {
+            "type": "object"
+          }
+        }
+      },
+      "Examples": {
+        "type": "object",
+        "properties": {
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "preset": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Game": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["format", "events"],
+        "properties": {
+          "format": {
+            "enum": ["wav", "unreal"],
+            "type": "string"
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["event", "design"],
+              "properties": {
+                "event": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$"
+                },
+                "design": {
+                  "$ref": "#/components/schemas/Design"
+                },
+                "mix_group": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+                  "description": "Related events share a peak reference for suggested mix_gain."
+                },
+                "speeds_m_s": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 6,
+                  "items": {
+                    "type": "number",
+                    "minimum": 0.05,
+                    "maximum": 4
+                  }
+                },
+                "takes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                }
+              },
+              "not": {
+                "required": ["speeds_m_s", "takes"]
+              }
+            }
+          }
+        },
+        "example": {
+          "format": "wav",
+          "events": [
+            {
+              "event": "round.start",
+              "design": {
+                "preset": "disc",
+                "set": {
+                  "material": "brass",
+                  "striker": "rod",
+                  "speed": 0.7
+                }
+              }
+            },
+            {
+              "event": "cart.move",
+              "design": {
+                "example": "15"
+              }
+            },
+            {
+              "event": "chime.catch",
+              "design": {
+                "preset": "bell",
+                "set": {
+                  "material": "brass",
+                  "striker": "rod"
+                }
+              },
+              "speeds_m_s": [0.6, 1.4, 2.5]
+            },
+            {
+              "event": "chime.miss",
+              "design": {
+                "preset": "splash",
+                "set": {
+                  "seconds": 0.65,
+                  "volume_ml": 150
+                }
+              },
+              "takes": 3
+            },
+            {
+              "event": "round.finish",
+              "design": {
+                "preset": "bowl",
+                "set": {
+                  "material": "steel",
+                  "striker": "mallet"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "responses": {
+      "Invalid": {
+        "description": "Invalid design or solve failure",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      },
+      "Busy": {
+        "description": "Worker busy",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        },
+        "headers": {
+          "Retry-After": {
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Seconds to wait before retrying"
+          }
+        }
+      }
+    }
+  }
+}

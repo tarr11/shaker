@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gravel · Quick comparison</title>
+  <style>
+    body {
+      background: #121c1e;
+      color: #eaf4e5;
+      font: 17px/1.5 system-ui;
+      margin: 8vh auto;
+      max-width: 430px;
+      padding: 0 22px;
+    }
+    small,
+    a {
+      color: #c2ef97;
+    }
+    h1 {
+      margin: 8px 0;
+    }
+    button {
+      font: inherit;
+      font-weight: 650;
+      padding: 18px 10px;
+      border: none;
+      display: block;
+      width: 100%;
+      margin: 12px 0;
+      border-radius: 14px;
+      background: #c2ef97;
+      color: #122522;
+      touch-action: manipulation;
+    }
+    button + button {
+      color: white;
+      background: #314448;
+    }
+    #state {
+      min-height: 2em;
+      text-align: center;
+    }
+    footer {
+      margin-top: 28px;
+      font-size: 14px;
+    }
+  </style>
+  <small>SOUNDLAB　/　QUICK LISTEN</small>
+  <h1>Boots on gravel</h1>
+  <p>Two real steps, then the same two synthesized.</p>
+  <button id="pair">▶　Play both</button>
+  <button id="a">A　Recording</button>
+  <button id="b">B　Soundlab</button>
+  <p role="status" id="state">Ready</p>
+  <a href="./">Full six-step comparison</a>
+  <footer>
+    Recording by <a href="https://freesound.org/people/kyles/sounds/452629/">kyles · CC0</a>
+  </footer>
+  <script>
+    const $ = (id) => document.getElementById(id)
+    function unpack(data) {
+      const s = atob(data),
+        y = new Float32Array(s.length)
+      for (let i = 0; i < s.length; i++) {
+        const v = 255 - s.charCodeAt(i)
+        y[i] = ((132 + ((v & 15) << 3)) * (1 << ((v >> 4) & 7)) - 132) / (v & 128 ? -32768 : 32768)
+      }
+      return y
+    }
+    const a = unpack('/*real*/'),
+      b = unpack('/*match*/')
+    let ctx, src, timer, frame
+    function stop(message) {
+      if (src) {
+        src.onended = null
+        src.stop()
+        src = null
+      }
+      clearTimeout(timer)
+      cancelAnimationFrame(frame)
+      $('state').textContent = message
+    }
+    function play(id) {
+      stop('Starting sound…')
+      function fail() {
+        stop('Audio blocked. Try opening in your browser.')
+        ctx?.close().catch(() => {})
+        ctx = null
+      }
+      try {
+        ctx ??= new (window.AudioContext || window.webkitAudioContext)()
+        const running = ctx.resume()
+        const buffer = ctx.createBuffer(1, id === 'pair' ? 108800 : 48000, 32000)
+        buffer.copyToChannel(id === 'b' ? b : a, 0)
+        if (id === 'pair') buffer.copyToChannel(b, 0, 60800)
+        const node = (src = ctx.createBufferSource())
+        node.buffer = buffer
+        node.connect(ctx.destination)
+        node.onended = () => {
+          if (src === node) stop('Ready')
+        }
+        const start = ctx.currentTime
+        timer = setTimeout(fail, 2200)
+        node.start()
+        running.catch(() => {
+          if (src === node) fail()
+        })
+        function tick() {
+          const t = ctx.currentTime - start
+          if (t > 0) {
+            clearTimeout(timer)
+            $('state').textContent =
+              id === 'b' || t >= 1.9 ? 'B · Soundlab' : t < 1.5 ? 'A · Recording' : '…'
+          }
+          frame = requestAnimationFrame(tick)
+        }
+        tick()
+      } catch {
+        fail()
+      }
+    }
+    for (const id of ['pair', 'a', 'b']) $(id).onclick = () => play(id)
+  </script>
+</html>

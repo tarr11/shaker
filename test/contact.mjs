@@ -1,0 +1,50 @@
+import { chromium } from 'playwright'
+import { readFile } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] })
+try {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 } })
+  const errors = []
+  p.on('pageerror', (e) => errors.push(e))
+  if (process.env.LOCAL_UI)
+    await p.route('**/style.css', (route) => route.fulfill({ path: 'physics/studio/style.css' }))
+  await p.goto(process.env.STUDIO_URL || 'http://127.0.0.1:8371')
+  await p.waitForSelector('#shelf .active')
+  assert(!(await p.isVisible('#fall')))
+  await p.click('#tool summary')
+  assert.equal(await p.inputValue('#tool-mass_g'), '20')
+  await p.fill('#tool-mass_g', '38')
+  await p.selectOption('#striker', 'roll')
+  await p.fill('#tool-diameter_mm', '25')
+  await p.fill('#tool-seed', '321')
+  await p.selectOption('#striker', 'drop')
+  await p.fill('#heightCm', '25')
+  assert.match(await p.textContent('#speedValue'), /2.21/)
+  const save = async () => {
+    const [file] = await Promise.all([p.waitForEvent('download'), p.click('#save')])
+    return JSON.parse(await readFile(await file.path()))
+  }
+  const edited = await save()
+  assert.equal(edited.speed, Math.sqrt(9.80665 / 2))
+  assert.equal(edited.contacts.rod.mass_g, 38)
+  assert.deepEqual(edited.contacts.roll, { diameter_mm: 25, seed: 321 })
+  await p.selectOption('#striker', 'rod')
+  assert.equal(await p.inputValue('#tool-mass_g'), '38')
+  await p.click('#resetTool')
+  assert.equal(await p.inputValue('#tool-mass_g'), '20')
+  assert.deepEqual((await save()).contacts, { roll: edited.contacts.roll })
+  await p.selectOption('#striker', 'roll')
+  await p.fill('#tool-seed', '1.2')
+  await p.click('#play')
+  await p.waitForSelector('#playError:visible')
+  assert.match(await p.textContent('#playError'), /whole number/)
+  await p.fill('#tool-seed', '564')
+  await p.click('#play')
+  await p.waitForSelector('#wav:enabled')
+  assert.match(await p.textContent('#play'), /Stop/)
+  await p.click('#play')
+  assert.deepEqual(errors, [])
+  console.log('Contact overrides, independent reset and drop height passed')
+} finally {
+  await browser.close()
+}

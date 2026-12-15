@@ -1,0 +1,308 @@
+[
+  {
+    "id": "01",
+    "group": "Material",
+    "title": "Ceramic bowl",
+    "preset": "Bowl"
+  },
+  {
+    "id": "02",
+    "group": "Material",
+    "title": "Steel bowl",
+    "preset": "Bowl",
+    "set": {
+      "material": "steel"
+    }
+  },
+  {
+    "id": "03",
+    "group": "Material",
+    "title": "Oak bowl",
+    "preset": "Bowl",
+    "set": {
+      "material": "oak"
+    }
+  },
+  {
+    "id": "04",
+    "group": "Construction",
+    "title": "Steel pipe · solid grid",
+    "preset": "Pipe"
+  },
+  {
+    "id": "05",
+    "group": "Construction",
+    "title": "Steel pipe · shell",
+    "preset": "Pipe",
+    "set": {
+      "shell": true
+    }
+  },
+  {
+    "id": "06",
+    "group": "Construction",
+    "title": "Brass bell · shell",
+    "preset": "Bell",
+    "set": {
+      "shell": true
+    }
+  },
+  {
+    "id": "07",
+    "group": "Folds",
+    "title": "Carton · flexible",
+    "preset": "Carton"
+  },
+  {
+    "id": "08",
+    "group": "Folds",
+    "title": "Carton · stiff",
+    "preset": "Carton",
+    "set": {
+      "crease_n": 40
+    }
+  },
+  {
+    "id": "09",
+    "group": "Folds",
+    "title": "Carton · welded",
+    "preset": "Carton",
+    "set": {
+      "crease_n": 0
+    }
+  },
+  {
+    "id": "10",
+    "group": "Air",
+    "title": "Cardboard · vented",
+    "preset": "Case",
+    "set": {
+      "material": "cardboard",
+      "shell": true,
+      "wall_mm": 3
+    }
+  },
+  {
+    "id": "11",
+    "group": "Air",
+    "title": "Cardboard · sealed",
+    "preset": "Case",
+    "set": {
+      "material": "cardboard",
+      "sealed": true,
+      "shell": true,
+      "wall_mm": 3
+    }
+  },
+  {
+    "id": "12",
+    "group": "Contact",
+    "title": "Loose bead in case",
+    "preset": "Case",
+    "set": {
+      "speed": 2,
+      "striker": "rattle"
+    }
+  },
+  {
+    "id": "13",
+    "group": "Contact",
+    "title": "Glass bottle · drop",
+    "preset": "Bottle",
+    "set": {
+      "striker": "drop"
+    }
+  },
+  {
+    "id": "14",
+    "group": "Contact",
+    "title": "Cup meets bar",
+    "preset": "Cup",
+    "partner": "Bar",
+    "set": {
+      "striker": "pair"
+    }
+  },
+  {
+    "id": "15",
+    "group": "Contact",
+    "title": "Steel ball on oak",
+    "preset": "Board",
+    "set": {
+      "striker": "roll"
+    }
+  },
+  {
+    "id": "16",
+    "group": "Contact",
+    "title": "Scrape on oak",
+    "preset": "Board",
+    "set": {
+      "striker": "scrape"
+    }
+  },
+  {
+    "id": "17",
+    "group": "Space",
+    "title": "Tile · Outdoors",
+    "preset": "Tile",
+    "room": "Outdoors"
+  },
+  {
+    "id": "18",
+    "group": "Space",
+    "title": "Tile · Kitchen",
+    "preset": "Tile",
+    "room": "Kitchen"
+  },
+  {
+    "id": "19",
+    "group": "Space",
+    "title": "Tile · Glass hall",
+    "preset": "Tile",
+    "room": "Glass hall"
+  },
+  {
+    "id": "20",
+    "group": "Water",
+    "title": "Drip",
+    "preset": "drip"
+  },
+  {
+    "id": "21",
+    "group": "Water",
+    "title": "Splash",
+    "preset": "splash"
+  },
+  {
+    "id": "22",
+    "group": "Water",
+    "title": "Pour",
+    "preset": "pour"
+  },
+  {
+    "id": "23",
+    "group": "Water",
+    "title": "Flow",
+    "preset": "flow"
+  },
+  {
+    "id": "24",
+    "group": "Bonded skins",
+    "title": "Cardboard · aluminium skins",
+    "preset": "Case",
+    "set": {
+      "material": "cardboard",
+      "sealed": true,
+      "shell": true,
+      "wall_mm": 3,
+      "facing": {
+        "material": "aluminium",
+        "thickness_mm": 0.2
+      }
+    }
+  },
+  {
+    "id": "25",
+    "group": "Bonded skins",
+    "title": "Cardboard · plastic skins",
+    "preset": "Case",
+    "set": {
+      "material": "cardboard",
+      "sealed": true,
+      "shell": true,
+      "wall_mm": 3,
+      "facing": {
+        "material": "plastic",
+        "thickness_mm": 0.2
+      }
+    }
+  },
+  {
+    "id": "26",
+    "group": "Strike point",
+    "title": "Bar · centre",
+    "preset": "Bar",
+    "set": {
+      "point": [
+        0,
+        0.05,
+        0
+      ]
+    }
+  },
+  {
+    "id": "27",
+    "group": "Strike point",
+    "title": "Bar · quarter",
+    "preset": "Bar",
+    "set": {
+      "point": [
+        0.25,
+        0.05,
+        0
+      ]
+    }
+  },
+  {
+    "id": "28",
+    "group": "Strike point",
+    "title": "Bar · end",
+    "preset": "Bar",
+    "set": {
+      "point": [
+        0.46,
+        0.05,
+        0
+      ]
+    }
+  },
+  {
+    "id": "29",
+    "group": "Striker mass",
+    "title": "Bowl · 10 g rod",
+    "preset": "Bowl",
+    "set": {
+      "contacts": {
+        "rod": {
+          "mass_g": 10
+        }
+      }
+    }
+  },
+  {
+    "id": "30",
+    "group": "Striker mass",
+    "title": "Bowl · 100 g rod",
+    "preset": "Bowl",
+    "set": {
+      "contacts": {
+        "rod": {
+          "mass_g": 100
+        }
+      }
+    }
+  },
+  {
+    "id": "31",
+    "group": "Stereo pair",
+    "title": "Kitchen · source on left",
+    "preset": "Tile",
+    "stereo": {
+      "spacing_cm": 18,
+      "facing_deg": 0
+    },
+    "room": "Kitchen"
+  },
+  {
+    "id": "32",
+    "group": "Stereo pair",
+    "title": "Kitchen · source on right",
+    "preset": "Tile",
+    "stereo": {
+      "spacing_cm": 18,
+      "facing_deg": 180
+    },
+    "room": "Kitchen"
+  }
+]

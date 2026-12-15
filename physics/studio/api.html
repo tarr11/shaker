@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shaker · API and MCP</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #101516;
+        --panel: #182022;
+        --border: #334044;
+        --ink: #edf4ef;
+        --mute: #aabbbb;
+        --accent: #bcf78b;
+        --cyan: #89ded1;
+        --mono: ui-monospace, Consolas, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        padding: 0 5vw 60px;
+        max-width: 1350px;
+        color: var(--ink);
+        background: var(--bg);
+        font: 15px/1.5 system-ui;
+      }
+      header,
+      nav,
+      .row,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 25px 0;
+        border-bottom: 1px solid var(--border);
+        justify-content: space-between;
+      }
+      header strong {
+        font-size: 20px;
+        letter-spacing: -0.6px;
+      }
+      header strong:before {
+        content: '◉';
+        color: var(--accent);
+        margin-right: 10px;
+      }
+      nav {
+        font-size: 14px;
+      }
+      a {
+        color: var(--cyan);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      h1 {
+        font-size: clamp(30px, 4vw, 48px);
+        letter-spacing: -0.04em;
+        margin: 28px 0 0;
+        line-height: 1.2;
+      }
+      p {
+        margin: 8px 0 20px;
+        color: var(--mute);
+        max-width: 68ch;
+      }
+      button,
+      select,
+      .action {
+        border: 1px solid var(--border);
+        background: #263236;
+        color: var(--ink);
+        border-radius: 8px;
+        padding: 10px 14px;
+        cursor: pointer;
+        font: inherit;
+      }
+      button:hover,
+      .action:hover,
+      select:hover {
+        border-color: var(--cyan);
+        text-decoration: none;
+      }
+      :focus-visible {
+        outline: 2px solid var(--cyan);
+        outline-offset: 2px;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      #run {
+        background: var(--accent);
+        color: var(--bg);
+        font-weight: 650;
+        border: none;
+        min-width: 112px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin: 16px 0;
+        align-items: stretch;
+      }
+      section {
+        padding: 18px;
+        background: var(--panel);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        min-width: 0;
+      }
+      .row {
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .row:last-child {
+        margin: 12px 0 0;
+      }
+      label,
+      h2 {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0;
+      }
+      select {
+        max-width: 100%;
+        font-size: 14px;
+      }
+      code,
+      pre,
+      textarea {
+        font: 14px/1.6 var(--mono);
+      }
+      code {
+        color: var(--cyan);
+      }
+      textarea,
+      pre {
+        background: #0e1315;
+        color: #d9e8e6;
+        border: 1px solid #2c383a;
+        border-radius: 9px;
+        width: 100%;
+        padding: 15px;
+        margin: 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        overflow: auto;
+      }
+      textarea {
+        resize: vertical;
+        height: 258px;
+        display: block;
+        tab-size: 2;
+      }
+      @media (min-width: 761px) {
+        main section:first-child {
+          display: flex;
+          flex-direction: column;
+        }
+        textarea {
+          flex: 1 0 258px;
+        }
+      }
+      body > .row {
+        justify-content: flex-start;
+      }
+      #output {
+        max-height: 310px;
+        min-height: 176px;
+      }
+      #output.empty {
+        color: var(--mute);
+      }
+      #status {
+        color: var(--accent);
+        font: 13px var(--mono);
+      }
+      #status.error {
+        color: #ffb190;
+      }
+      audio {
+        width: 100%;
+        margin: 0 0 10px;
+      }
+      small,
+      footer {
+        color: var(--mute);
+        font-size: 13px;
+      }
+      footer code {
+        overflow-wrap: anywhere;
+        max-width: 100%;
+      }
+      footer {
+        margin: 22px 0;
+      }
+      #snippet {
+        max-height: 260px;
+      }
+      #copy {
+        font-size: 14px;
+      }
+      #download {
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 760px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        section {
+          padding: 14px;
+        }
+        header {
+          padding: 18px 0;
+        }
+        textarea {
+          font-size: 16px;
+          height: 218px;
+        }
+        body {
+          padding: 0 4vw 40px;
+        }
+        nav {
+          gap: 12px;
+        }
+        #output {
+          max-height: 235px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Shaker</strong>
+      <nav>
+        <a href="/game" hidden>Play game</a>
+        <a href="/soundlab-mcp.zip" download>Get MCP ↓</a><a href="/agents">Agent guide</a
+        ><a href="/openapi.json">OpenAPI</a><a href="/takes" hidden>Compare takes</a
+        ><a href="/">Studio ↗</a>
+      </nav>
+    </header>
+    <h1>Try the sound API</h1>
+    <p>
+      Edit a request, run it on this server and listen. For a different impact, change the material
+      to oak or the striker to mallet.
+    </p>
+    <div class="row">
+      <label for="example">Example</label
+      ><select id="example"></select>
+    </div>
+    <main>
+      <section>
+        <div class="row"><label for="body">Request</label><code id="route"></code></div>
+        <textarea
+          id="body"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-label="JSON request"
+        ></textarea>
+        <div class="row">
+          <button id="reset">Reset example</button><button id="run">Run request</button>
+        </div>
+      </section>
+      <section>
+        <div class="row">
+          <h2>Response</h2>
+          <span role="status" id="status">Ready</span>
+        </div>
+        <audio controls hidden id="audio" aria-label="Rendered sound"></audio>
+        <pre id="output" class="empty">
+Run the request to hear the WAV and inspect its physical measurements.</pre>
+        <div class="row">
+          <small id="info"></small
+          ><a href="#" class="action" id="download" hidden download>Save file</a>
+        </div>
+      </section>
+    </main>
+    <section>
+      <div class="row">
+        <label for="language">Use in your project</label
+        ><select id="language">
+          <option>MCP</option>
+          <option>curl</option>
+          <option>Python</option></select
+        ><button id="copy">Copy</button>
+      </div>
+      <pre id="snippet"></pre>
+      <div class="row"><small id="hint"></small><a href="/agents">Setup instructions ↗</a></div>
+    </section>
+    <footer>
+      <a class="action" href="/soundlab-mcp.zip" download>Download MCP adapter</a>
+      <span>Unzip it and run this inside soundlab-mcp with Node 22+.</span>
+      <code id="setup"></code>
+      <span
+        >Recipes, imported meshes and recordings go to the selected server. Your agent saves outputs
+        locally.</span
+      >
+    </footer>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      $('setup').textContent = 'npm run setup:mcp -- ./sounds --url ' + location.origin
+      const bar = { preset: 'bar', set: { material: 'brass', striker: 'rod', size_mm: 380 } }
+      const examples = [
+        ['Strike a brass bar', 'render', bar, 'design', 'wav'],
+        [
+          'Drop a bowl in a kitchen',
+          'render',
+          { preset: 'bowl', set: { striker: 'drop' }, room: 'Kitchen' },
+          'design',
+          'wav',
+        ],
+        [
+          'Model a splash',
+          'render',
+          { preset: 'splash', set: { height_m: 0.6, seed: 42 } },
+          'design',
+          'wav',
+        ],
+        ['Inspect resonances', 'inspect', bar, 'inspect', 'json'],
+        ['Target 880 Hz', 'resize', { design: bar, first_hz: 880 }, 'resize', 'json'],
+        ['Save a recipe', 'recipe', bar, 'design', 'json'],
+        [
+          'Compare three lengths',
+          'variations',
+          {
+            base: bar,
+            takes: [
+              { label: 'Original' },
+              { label: 'Short', set: { size_mm: 250 } },
+              { label: 'Long', set: { size_mm: 500 } },
+            ],
+          },
+          'variations',
+          'zip',
+        ],
+        [
+          'Bake an Unreal scene',
+          'scene',
+          {
+            format: 'unreal',
+            entries: [
+              { path: '/Room/Bar', design: bar },
+              { path: '/Room/Beam', design: { preset: 'board', set: { material: 'oak' } } },
+            ],
+          },
+          'scene',
+          'zip',
+        ],
+        [
+          'Add game sounds',
+          'game',
+          {
+            format: 'wav',
+            events: [
+              {
+                event: 'player.land',
+                design: { preset: 'board', set: { striker: 'mallet' } },
+                speeds_m_s: [0.5, 1.5, 3],
+              },
+              { event: 'water.enter', design: { preset: 'splash' }, takes: 3 },
+              { event: 'cart.move', design: { example: '15' } },
+            ],
+          },
+          'game',
+          'zip',
+        ],
+        [
+          'Door stop and latch',
+          'render',
+          { preset: 'board', set: { striker: 'latch', speed: 0.8 } },
+          'design',
+          'wav',
+        ],
+        ['Loose bead in a case', 'render', { example: '12' }, 'design', 'wav'],
+        [
+          'Footstep on supported oak',
+          'render',
+          {
+            preset: 'board',
+            set: {
+              material: 'oak',
+              striker: 'gait',
+              speed: 0.85,
+              contacts: { gait: { body_kg: 74, cadence: 110, sole_mm: 18, scuff_mm: 22 } },
+            },
+          },
+          'design',
+          'wav',
+        ],
+      ]
+      examples.forEach(([name], i) => $('example').add(new Option(name, i)))
+      const current = () => examples[$('example').selectedIndex]
+      const pretty = (v) => JSON.stringify(v, null, 2)
+      const quote = (s) => "'" + s.replaceAll("'", "'\\''") + "'"
+      const mime = { wav: 'audio/wav', json: 'application/json', zip: 'application/zip' }
+      let blobUrl
+      function resetResult() {
+        $('download').hidden = true
+        $('audio').pause()
+        $('audio').removeAttribute('src')
+        $('audio').load()
+        $('audio').hidden = true
+        if (blobUrl) URL.revokeObjectURL(blobUrl)
+        $('output').textContent =
+          current()[4] === 'wav'
+            ? 'Run the request to hear the WAV and inspect its physical measurements.'
+            : 'Run the request to see the result.'
+        $('output').className = 'empty'
+        $('status').textContent = 'Ready'
+        $('status').className = ''
+        $('info').textContent = ''
+      }
+      function snippet() {
+        const [, op, , tool, ext] = current()
+        const url = location.origin + '/v1/' + op
+        const lang = $('language').value
+        $('copy').disabled = false
+        $('copy').textContent = 'Copy'
+        try {
+          const input = JSON.parse($('body').value)
+          if (!input || Array.isArray(input) || typeof input !== 'object')
+            throw Error('Enter a JSON object')
+          const file = op + '.' + ext
+          let text
+          if (lang === 'MCP') {
+            if (
+              !(
+                'example' in input ||
+                'preset' in input ||
+                'description' in input ||
+                'design' in input ||
+                'base' in input ||
+                'events' in input ||
+                'entries' in input
+              ) ||
+              input.recipe ||
+              input.base?.recipe ||
+              input.design?.recipe ||
+              input.entries?.some((e) => e.design?.recipe) ||
+              input.events?.some((e) => e.design?.recipe)
+            )
+              throw Error(
+                'Use a saved recipe path in MCP. Choose curl or Python for embedded HTTP recipes.',
+              )
+            let args = input
+            if (op === 'recipe') args = { ...input, preview: false }
+            if (op === 'resize') {
+              const { design, ...goal } = input
+              args = { ...design, ...goal }
+            }
+            if (op === 'game')
+              args = {
+                ...input,
+                events: input.events.map(({ design, ...cue }) => ({ ...cue, ...design })),
+              }
+            if (op === 'scene')
+              args = {
+                ...input,
+                entries: input.entries.map(({ path, design }) => ({ path, ...design })),
+              }
+            text = pretty({ name: 'soundlab_' + tool, arguments: args })
+            $('hint').textContent =
+              'Tool call for a connected Shaker agent. MCP files are saved in its sound folder.'
+          } else if (lang === 'curl') {
+            text =
+              'curl -fsS ' + quote(url) + ' --json ' + quote(JSON.stringify(input)) + ' -o ' + file
+            $('hint').textContent =
+              'Uses this Studio address. Run from a machine that can reach it.'
+          } else {
+            text = [
+              'import json',
+              'from pathlib import Path',
+              'from urllib.request import Request, urlopen',
+              '',
+              'url = ' + JSON.stringify(url),
+              'data = ' + JSON.stringify(JSON.stringify(input)) + '.encode("utf-8")',
+              'req = Request(url, data, {"Content-Type": "application/json"})',
+              'with urlopen(req, timeout=300) as response:',
+              '    Path("' + file + '").write_bytes(response.read())',
+              '    print(json.loads(response.headers.get("X-Soundlab", "{}")))',
+            ].join('\n')
+            $('hint').textContent =
+              'Python 3 standard library. Writes ' + file + ' in the current directory.'
+          }
+          $('snippet').textContent = text
+        } catch (e) {
+          $('snippet').textContent = e.message
+          $('hint').textContent = ''
+          $('copy').disabled = true
+        }
+      }
+      function reset() {
+        $('body').value = pretty(current()[2])
+        $('route').textContent = 'POST /v1/' + current()[1]
+        resetResult()
+        snippet()
+      }
+      $('example').onchange = $('reset').onclick = reset
+      $('body').oninput = () => {
+        resetResult()
+        snippet()
+      }
+      $('language').onchange = snippet
+      $('copy').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($('snippet').textContent)
+          $('copy').textContent = 'Copied'
+        } catch {
+          const range = document.createRange()
+          range.selectNodeContents($('snippet'))
+          getSelection().removeAllRanges()
+          getSelection().addRange(range)
+          $('copy').textContent = 'Select and copy'
+        }
+      }
+      $('run').onclick = async () => {
+        resetResult()
+        const [, op, , , ext] = current()
+        const controls = ['body', 'run', 'example', 'reset']
+        controls.forEach((id) => ($(id).disabled = true))
+        $('status').textContent = 'Running…'
+        $('output').textContent = 'Waiting for the solver…'
+        const start = performance.now()
+        try {
+          const body = JSON.stringify(JSON.parse($('body').value))
+          const res = await fetch('/v1/' + op, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body,
+            signal: AbortSignal.timeout(300000),
+          })
+          if (!res.ok) throw Error((await res.json()).error.message)
+          const file = await res.blob()
+          if (!file.type.startsWith(mime[ext])) throw Error('Unexpected response type')
+          blobUrl = URL.createObjectURL(file)
+          if (ext === 'wav') {
+            $('audio').src = blobUrl
+            $('audio').hidden = false
+            $('output').textContent = pretty(JSON.parse(res.headers.get('X-Soundlab')))
+          } else if (ext === 'json') {
+            const data = JSON.parse(await file.text())
+            const compact = JSON.stringify(
+              data,
+              (key, value) => (key === 'obj' ? '[mesh included in download]' : value),
+              2,
+            )
+            $('output').textContent = compact
+          } else {
+            $('output').textContent =
+              op === 'game'
+                ? 'The ZIP contains events.json, WAVs by event and soundlab.json for future changes.'
+                : op === 'scene'
+                  ? 'Unpack the ZIP and review scene.json for individual object results.'
+                  : 'Unpack the ZIP and open index.html to audition each take. The page embeds the WAVs and recipes.'
+          }
+          $('output').className = ''
+          $('download').href = blobUrl
+          $('download').download = op + '.' + ext
+          $('download').hidden = false
+          $('download').textContent = 'Save ' + ext.toUpperCase()
+          $('info').textContent = file.type + ' · ' + (file.size / 1024).toFixed(1) + ' KiB'
+          $('status').textContent = '200 · ' + Math.round(performance.now() - start) + ' ms'
+        } catch (e) {
+          $('status').className = 'error'
+          $('status').textContent = 'Request failed'
+          $('output').textContent = e.message
+        } finally {
+          controls.forEach((id) => ($(id).disabled = false))
+        }
+      }
+      reset()
+    </script>
+  </body>
+</html>

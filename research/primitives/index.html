@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Twenty sounds • Soundlab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #131b1e;
+      color: #f5f2e9;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+      --lime: #c6ef95;
+      --muted: #b3bec0;
+      --line: #39464a;
+    }
+    main {
+      max-width: 690px;
+      padding: 24px 18px 46px;
+      margin: auto;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      color: var(--lime);
+      font: 600 12px monospace;
+      letter-spacing: 0.12em;
+    }
+    h1,
+    h2 {
+      line-height: 1.13;
+      letter-spacing: -0.035em;
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(32px, 6vw, 49px);
+      margin-top: 24px;
+    }
+    p {
+      color: var(--muted);
+      margin: 10px 0 21px;
+    }
+    small {
+      font: 13px monospace;
+      color: var(--muted);
+    }
+    button,
+    input {
+      font: inherit;
+      color: inherit;
+      background: #253338;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      padding: 11px;
+      cursor: pointer;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+    button:hover {
+      border-color: var(--lime);
+    }
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
+    }
+    section {
+      background: #1c272b;
+      padding: clamp(14px, 4vw, 26px);
+      border-radius: 20px;
+      border: 1px solid var(--line);
+    }
+    h2 {
+      font-size: clamp(23px, 4vw, 31px);
+      margin-top: 12px;
+    }
+    canvas {
+      width: 100%;
+      height: 96px;
+      display: block;
+      margin: 12px auto;
+    }
+    #play {
+      flex: 1;
+      background: var(--lime);
+      color: #142126;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    #prev,
+    #next {
+      width: 56px;
+      font-size: 20px;
+    }
+    #reveal {
+      border: 1px solid #607174;
+      background: none;
+      width: 100%;
+      margin-top: 14px;
+    }
+    #guess {
+      background: #141d20;
+      width: 100%;
+      cursor: text;
+      margin-top: 15px;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 5px;
+      margin: 14px 0 18px;
+    }
+    #grid button {
+      font: 14px monospace;
+      padding: 4px;
+      position: relative;
+    }
+    #grid .done:after {
+      content: '';
+      position: absolute;
+      bottom: 4px;
+      left: 44%;
+      background: var(--lime);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+    #grid [aria-current='true'] {
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+    #rating button {
+      flex: 1;
+      font-size: 14px;
+      padding: 8px 3px;
+    }
+    #rating {
+      margin: 12px 0;
+    }
+    button[aria-pressed='true'] {
+      background: #c6ef9526;
+      color: var(--lime);
+      border-color: var(--lime);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    a,
+    summary {
+      color: var(--lime);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    #downloads {
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    #message {
+      font-size: 14px;
+      color: #ffcd99;
+      margin: 0;
+    }
+    .link {
+      background: transparent;
+      color: var(--lime);
+      padding: 0;
+      font-size: 14px;
+      min-height: 36px;
+    }
+    footer {
+      margin-top: 16px;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    @media (max-width: 520px) {
+      #grid {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      main {
+        padding-top: 14px;
+      }
+      canvas {
+        height: 74px;
+      }
+      header {
+        padding-bottom: 12px;
+      }
+      h1 {
+        margin-top: 16px;
+      }
+      p {
+        font-size: 15px;
+        margin-bottom: 14px;
+      }
+    }
+  </style>
+  <main>
+    <header><span>▥　SOUNDLAB</span><span>LISTENING TEST / 01</span></header>
+    <h1>Twenty sounds, one engine</h1>
+    <p>
+      What do you hear? Play a sound, make a guess, then reveal the scene. Start at a comfortable volume.
+    </p>
+    <section>
+      <div class="row"><small id="count"></small><small id="time"></small></div>
+      <h2 id="title" aria-live="polite"></h2>
+      <canvas width="1160" height="176" aria-hidden="true"></canvas>
+      <div class="row">
+        <button id="prev" aria-label="Previous sound">←</button><button id="play">▶　Play</button
+        ><button id="next" aria-label="Next sound">→</button>
+      </div>
+      <p id="message" role="alert"></p>
+      <input id="guess" aria-label="Your guess" placeholder="Your guess (optional)" autocomplete="off" />
+      <button id="reveal">Reveal scene</button>
+      <div id="answers" hidden>
+        <div class="row" id="rating">
+          <button>Missed it</button><button>Close</button><button>Got it</button>
+        </div>
+        <div class="row" id="downloads">
+          <a id="save">Save WAV</a><a id="recipe">Scene JSON</a
+          ><button class="link" id="vary">New variation ↻</button>
+        </div>
+      </div>
+    </section>
+    <div class="row" style="margin-top: 16px">
+      <small id="score"></small><button class="link" id="all">Reveal all</button>
+    </div>
+    <nav id="grid" aria-label="Choose a sound"></nav>
+    <div class="row">
+      <a id="results">Save listening notes</a><button class="link" id="reset">Start over</button>
+    </div>
+    <footer>
+      Every sound is synthesized on this device from a small JSON scene. No samples or trained models.
+      Your guesses and ratings stay in this tab. Save them before closing it.
+    </footer>
+  </main>
+  <script type="module">
+    import { render, rate, wav } from './engine.mjs'
+    const scenes = /*SCENES*/ []
+    const $ = (id) => document.getElementById(id)
+    const pad = (n) => String(n).padStart(2, '0')
+    let index = 0,
+      context,
+      source,
+      start,
+      animation,
+      pcm,
+      version = 0
+    const canvas = document.querySelector('canvas'),
+      ctx = canvas.getContext('2d')
+    const notes = scenes.map((s) => ({ guess: '', revealed: false, rating: null, seed: s.seed ?? 1 }))
+    function link(el, data, type, name) {
+      if (el.href) URL.revokeObjectURL(el.href)
+      el.href = URL.createObjectURL(new Blob([data], { type }))
+      el.download = name
+    }
+    function draw(position = 0) {
+      ctx.clearRect(0, 0, 1160, 176)
+      const step = Math.floor(pcm.length / 145)
+      for (let i = 0; i < 145; i++) {
+        let amp = 0
+        for (let j = i * step; j < (i + 1) * step; j++) amp = Math.max(amp, Math.abs(pcm[j]))
+        ctx.fillStyle = i / 145 < position ? '#c6ef95' : '#799b9d'
+        const h = 3 + Math.sqrt(amp) * 166
+        ctx.fillRect(8 * i, 88 - h / 2, 5, h)
+      }
+    }
+    function stop() {
+      version++
+      cancelAnimationFrame(animation)
+      if (source) {
+        source.onended = null
+        source.stop()
+        source = null
+      }
+      $('play').textContent = '▶　Play'
+      if (pcm) draw()
+    }
+    async function play() {
+      if (source) {
+        stop()
+        return
+      }
+      const token = ++version
+      try {
+        context ??= new (window.AudioContext || window.webkitAudioContext)()
+        await context.resume()
+        if (token !== version) return
+        source = context.createBufferSource()
+        source.buffer = context.createBuffer(1, pcm.length, rate)
+        source.buffer.copyToChannel(pcm, 0)
+        source.connect(context.destination)
+        source.onended = stop
+        source.start()
+        start = context.currentTime
+        $('play').textContent = '■　Stop'
+        function tick() {
+          draw(((context.currentTime - start) * rate) / pcm.length)
+          animation = requestAnimationFrame(tick)
+        }
+        tick()
+      } catch {
+        stop()
+        $('message').textContent = 'Could not start playback. Reveal the scene and try Save WAV.'
+      }
+    }
+    function sync() {
+      const note = notes[index],
+        scene = scenes[index]
+      $('title').textContent = note.revealed ? scene.name : 'Sound ' + pad(index + 1)
+      $('guess').value = note.guess
+      $('guess').readOnly = note.revealed
+      $('guess').hidden = note.revealed && !note.guess
+      $('answers').hidden = !note.revealed
+      $('reveal').hidden = note.revealed
+      for (const b of $('rating').children) b.setAttribute('aria-pressed', note.rating === b.textContent)
+      ;[...$('grid').children].forEach((b, i) => {
+        b.classList.toggle('done', notes[i].revealed)
+        b.setAttribute('aria-current', i === index)
+        b.title = notes[i].revealed ? scenes[i].name : 'Sound ' + (i + 1)
+      })
+      const rated = notes.filter((n) => n.rating)
+      $('score').textContent = rated.length
+        ? notes.filter((n) => n.rating === 'Got it').length + ' of ' + rated.length + ' recognized'
+        : notes.filter((n) => n.revealed).length + ' of ' + notes.length + ' revealed'
+      $('all').hidden = notes.every((n) => n.revealed)
+    }
+    function select(i) {
+      stop()
+      index = (i + scenes.length) % scenes.length
+      const scene = scenes[index],
+        seed = notes[index].seed
+      $('message').textContent = ''
+      $('count').textContent = 'TRACK ' + pad(index + 1) + ' / ' + scenes.length
+      $('time').textContent = scene.seconds.toFixed(2) + ' s'
+      pcm = render(scene, seed)
+      draw()
+      sync()
+      link($('save'), wav(pcm), 'audio/wav', 'sound-' + pad(index + 1) + '.wav')
+      link(
+        $('recipe'),
+        JSON.stringify({ ...scene, seed }, null, 2),
+        'application/json',
+        'sound-' + pad(index + 1) + '.json',
+      )
+    }
+    scenes.forEach((s, i) => {
+      const b = document.createElement('button')
+      b.textContent = pad(i + 1)
+      b.onclick = () => select(i)
+      $('grid').append(b)
+    })
+    $('play').onclick = play
+    $('prev').onclick = () => select(index - 1)
+    $('next').onclick = () => select(index + 1)
+    $('reveal').onclick = () => {
+      notes[index].revealed = true
+      sync()
+    }
+    $('guess').oninput = (e) => (notes[index].guess = e.target.value)
+    $('guess').onkeydown = (e) => {
+      if (e.key === 'Enter') $('reveal').click()
+    }
+    $('all').onclick = () => {
+      for (const n of notes) n.revealed = true
+      sync()
+    }
+    $('reset').onclick = () => {
+      if (confirm('Clear guesses and ratings and start over?')) location.reload()
+    }
+    $('vary').onclick = () => {
+      notes[index].seed++
+      select(index)
+      play()
+    }
+    for (const b of $('rating').children)
+      b.onclick = () => {
+        notes[index].rating = b.textContent
+        sync()
+      }
+    $('results').onclick = () =>
+      link(
+        $('results'),
+        JSON.stringify(
+          notes.map((n, i) => ({ ...n, scene: n.revealed ? scenes[i].name : null })),
+          null,
+          2,
+        ),
+        'application/json',
+        'listening-notes.json',
+      )
+    $('results').href = '#'
+    select(0)
+  </script>
+</html>

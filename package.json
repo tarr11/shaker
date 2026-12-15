@@ -1,0 +1,33 @@
+{
+  "name": "soundlab",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "test": "node --test test/*.test.js",
+    "studio": "cargo run --release --bin studio",
+    "test:studio": "python3 -B test/run-studio.py",
+    "setup:mcp": "node clients/mcp/setup.mjs",
+    "test:mcp": "npm --prefix clients/mcp test",
+    "test:game": "python3 -B clients/game/build.py && node clients/mcp/game-test.mjs && node test/game.mjs",
+    "test:gpu": "node test/gpu.mjs",
+    "test:string-gpu": "node test/string-gpu.mjs",
+    "test:scenes": "node test/scenes.mjs",
+    "test:controls": "node test/object-controls.mjs",
+    "test:coupled-gpu": "node test/coupled-gpu.mjs",
+    "test:handling": "node test/string-handling.mjs",
+    "test:bridge": "node test/bridge.mjs",
+    "test:recorder": "node test/recorder-gpu.mjs",
+    "test:workbench": "node test/workbench.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1",
+    "vite": "^7.2.2"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}

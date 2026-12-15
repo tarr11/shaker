@@ -1,0 +1,4 @@
+interface:
+  display_name: "Soundlab"
+  short_description: "Create, compare and export physical sound effects"
+  default_prompt: "Use $soundlab to audition three sizes of a brass bar and keep the editable recipes."

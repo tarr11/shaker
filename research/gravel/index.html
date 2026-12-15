@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Boots on gravel · Soundlab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #111a1d;
+      color: #f6f3ea;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+      --mint: #c2ef97;
+      --dim: #b3c2c3;
+      --line: #384b50;
+    }
+    main {
+      margin: auto;
+      max-width: 680px;
+      padding: 24px 16px 48px;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+      color: var(--mint);
+      font: 600 12px monospace;
+      letter-spacing: 0.12em;
+    }
+    h1 {
+      font-size: clamp(34px, 7vw, 50px);
+      line-height: 1.1;
+      letter-spacing: -0.04em;
+      margin: 22px 0 8px;
+    }
+    p {
+      margin: 8px 0 16px;
+      color: var(--dim);
+    }
+    button,
+    select {
+      font: inherit;
+      background: #223338;
+      color: inherit;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      padding: 11px;
+      min-height: 45px;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 3px;
+    }
+    button:hover,
+    select:hover {
+      border-color: var(--mint);
+    }
+    #phases button {
+      flex: 1;
+      font-size: 15px;
+    }
+    #phases button[aria-pressed='true'] {
+      color: var(--mint);
+      background: #293d32;
+      border-color: #86a868;
+    }
+    #caption {
+      font-size: 14px;
+      min-height: 42px;
+      margin: 11px 0;
+    }
+    #both {
+      background: var(--mint);
+      color: #17271e;
+      width: 100%;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .track {
+      border: 1px solid var(--line);
+      background: #1b282c;
+      text-align: left;
+      width: 100%;
+      display: block;
+      padding: 13px 15px;
+      margin: 10px 0;
+    }
+    .track[aria-pressed='true'] {
+      border-color: var(--mint);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 59px;
+      margin-top: 8px;
+    }
+    small,
+    #status {
+      color: var(--dim);
+      font: 13px monospace;
+    }
+    #status {
+      display: block;
+      min-height: 18px;
+      margin: 10px auto;
+      text-align: center;
+    }
+    select {
+      max-width: 74%;
+      font-size: 15px;
+    }
+    a,
+    summary {
+      color: var(--mint);
+      cursor: pointer;
+    }
+    .links {
+      font-size: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 20px;
+    }
+    details,
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 16px 0;
+      font-size: 14px;
+      color: var(--dim);
+    }
+    summary {
+      font-size: 16px;
+    }
+    @media (max-width: 450px) {
+      main {
+        padding-top: 16px;
+      }
+      h1 {
+        margin-top: 14px;
+      }
+      header {
+        padding-bottom: 13px;
+      }
+      canvas {
+        height: 46px;
+      }
+      .track {
+        padding: 12px;
+      }
+      #phases button {
+        padding: 8px;
+      }
+    }
+  </style>
+  <main>
+    <header><span>▥　SOUNDLAB</span><span>REFERENCE STUDY / 01</span></header>
+    <h1>Boots on gravel</h1>
+    <p>
+      Six steps, first recorded outdoors, then synthesized. Tap either waveform to hear it on its own.
+    </p>
+    <div id="phases" class="row">
+      <button id="fit">First six steps</button><button id="transfer">Next six steps</button>
+    </div>
+    <p id="caption"></p>
+    <button id="both">▶　Play A then B</button>
+    <span id="status" role="status"></span>
+    <button id="real" class="track">
+      <span class="row"><strong>▶　A　Recording</strong><small>kyles</small></span
+      ><canvas height="120" width="900"></canvas>
+    </button>
+    <button id="synth" class="track">
+      <span class="row"><strong id="label"></strong><small>Soundlab</small></span
+      ><canvas height="120" width="900"></canvas>
+    </button>
+    <div class="row">
+      <label for="version">Scene B</label
+      ><select id="version">
+        <option value="match">Full match</option>
+        <option value="compact">Simplified match</option>
+        <option value="original">Earlier hand-built scene</option>
+      </select>
+    </div>
+    <div class="row links">
+      <a id="mp3" href="fit-ab.mp3">Full A/B MP3</a><a id="recording">A WAV</a><a id="render">B WAV</a
+      ><a id="scene">Scene JSON</a>
+    </div>
+    <details>
+      <summary>How close is the match?</summary>
+      <p id="comparison"></p>
+      <p>
+        The score is the average absolute level difference in ten frequency bands during active moments.
+        Lower is closer. It measures timing and tonal balance. It cannot establish whether a listener
+        will mistake one for the other.
+      </p>
+      <p>
+        The scene uses one low tone and nine filtered noise sources per step. The fit changes their
+        volume over time. The full version uses 9,523 envelope points, the simplified version 1,348.
+        Both use the same frozen renderer as the <a href="../twenty/">twenty-sound test</a>.
+      </p>
+      <p>
+        Playback uses embedded 32 kHz µ-law previews of the level-matched WAV files. The A/B MP3 link
+        compares the recording with the full match. <a id="raw">Download the unadjusted engine WAV</a>.
+      </p>
+    </details>
+    <footer>
+      Source audio from
+      <a href="https://freesound.org/people/kyles/sounds/452629/">kyles on Freesound</a>, released under
+      <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>. Excerpts trimmed and level
+      matched. No recorded samples play in B.
+    </footer>
+  </main>
+  <script>
+    const shapes = /*SHAPES*/ null
+    const scores = /*SCORES*/ null
+    const $ = (id) => document.getElementById(id)
+    const clips = /*AUDIO*/ null
+    let context, source, watchdog
+    const samples = new Map()
+    function pcm(name) {
+      if (!samples.has(name)) {
+        const encoded = atob(clips[name])
+        const data = new Float32Array(encoded.length)
+        for (let i = 0; i < data.length; i++) {
+          const v = 255 - encoded.charCodeAt(i)
+          data[i] = ((132 + ((v & 15) << 3)) * (1 << ((v >> 4) & 7)) - 132) / (v & 128 ? -32768 : 32768)
+        }
+        samples.set(name, data)
+      }
+      return samples.get(name)
+    }
+    let phase = 'fit',
+      version = 'match',
+      playing = '',
+      token = 0,
+      animation
+    function draw(id, p = 0) {
+      const c = $(id).querySelector('canvas').getContext('2d')
+      c.clearRect(0, 0, 900, 120)
+      shapes[phase][id === 'real' ? 'real' : version].forEach((v, i) => {
+        const h = 3 + 114 * Math.pow(v, 0.46)
+        c.fillStyle = i < 150 * p ? '#c2ef97' : '#80a7ad'
+        c.fillRect(6 * i, 60 - h / 2, 4, h)
+      })
+    }
+    function idle() {
+      ++token
+      clearTimeout(watchdog)
+      cancelAnimationFrame(animation)
+      if (source) {
+        source.onended = null
+        source.stop()
+        source = null
+      }
+      playing = ''
+      $('both').textContent = '▶　Play A then B'
+      $('status').textContent = 'Matched playback levels'
+      for (const id of ['real', 'synth']) {
+        $(id).setAttribute('aria-pressed', 'false')
+        draw(id)
+      }
+    }
+    function update() {
+      phase = $('transfer').getAttribute('aria-pressed') === 'true' ? 'transfer' : 'fit'
+      version = $('version').value
+      idle()
+      const first = phase === 'fit'
+      $('caption').textContent = first
+        ? 'B was fitted to these six footfalls. Compare the low thump and the small stones settling after each landing.'
+        : 'B reuses the first six sounds at the new landing times. Only timing from this excerpt was used.'
+      $('label').textContent = '▶　B　' + $('version').selectedOptions[0].textContent
+      $('mp3').href = phase + '-ab.mp3'
+      $('recording').href = phase + '-real.wav'
+      $('render').href = phase + '-' + version + '.wav'
+      $('raw').href = phase + '-' + version + '-raw.wav'
+      $('scene').href = phase + '-' + version + '.json'
+      for (const id of ['recording', 'render', 'raw', 'scene'])
+        $(id).download = $(id).getAttribute('href')
+      const result = scores[phase]
+      $('comparison').textContent =
+        'For these six steps the average error was ' +
+        result.match.active_mae_db.toFixed(2) +
+        ' dB for the full match, ' +
+        result.compact.active_mae_db.toFixed(2) +
+        ' dB for the simplified match and ' +
+        result.original.active_mae_db.toFixed(2) +
+        ' dB for the earlier scene at the same cadence.'
+    }
+    function play(id) {
+      const toggle = id === playing
+      idle()
+      if (toggle) return
+      const key = token
+      playing = id
+      const fail = () => {
+        if (key !== token) return
+        idle()
+        context?.close().catch(() => {})
+        context = null
+        $('status').textContent = 'Playback blocked. Open the A/B MP3 below.'
+      }
+      try {
+        context ??= new (window.AudioContext || window.webkitAudioContext)()
+        const running = context.resume()
+        const a = pcm(phase + '-real'),
+          b = pcm(phase + '-' + version)
+        const duration = a.length / 32000,
+          offset = duration + 0.5
+        const buffer = context.createBuffer(
+          1,
+          id === 'both' ? a.length + 16000 + b.length : a.length,
+          32000,
+        )
+        buffer.copyToChannel(id === 'synth' ? b : a, 0)
+        if (id === 'both') buffer.copyToChannel(b, 0, a.length + 16000)
+        source = context.createBufferSource()
+        source.buffer = buffer
+        source.connect(context.destination)
+        source.onended = () => {
+          if (key === token) idle()
+        }
+        if (id === 'both') $('both').textContent = '■　Stop'
+        $('status').textContent = 'Starting sound…'
+        watchdog = setTimeout(fail, 2500)
+        const start = context.currentTime
+        source.start()
+        running.catch(fail)
+        function tick() {
+          if (key !== token) return
+          const t = context.currentTime - start
+          if (t > 0) {
+            clearTimeout(watchdog)
+            const active = id !== 'both' ? id : t < duration ? 'real' : t < offset ? '' : 'synth'
+            $('status').textContent =
+              active === 'real' ? 'A · Recording' : active === 'synth' ? 'B · Soundlab' : '…'
+            for (const track of ['real', 'synth']) {
+              $(track).setAttribute('aria-pressed', String(active === track))
+              if (id === 'both' || id === track)
+                draw(track, (t - (id === 'both' && track === 'synth' ? offset : 0)) / duration)
+            }
+          }
+          animation = requestAnimationFrame(tick)
+        }
+        tick()
+      } catch {
+        fail()
+      }
+    }
+    for (const id of ['fit', 'transfer'])
+      $(id).onclick = () => {
+        for (const other of ['fit', 'transfer'])
+          $(other).setAttribute('aria-pressed', String(id === other))
+        update()
+      }
+    for (const id of ['both', 'real', 'synth']) $(id).onclick = () => play(id)
+    $('version').onchange = update
+    $('fit').click()
+  </script>
+</html>

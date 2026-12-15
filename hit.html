@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shaker prop bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column on a phone (stage, then controls); stage left and controls right on a wide screen. */
+:root{--bg:#e6eae7;--surface:#f5f7f5;--stage:#d5dbd7;--ink:#17201d;--muted:#56645f;--line:#c3cbc6;--accent:#c93f14;--accent-ink:#fff;
+  --display:'Bricolage Grotesque','Avenir Next',system-ui,sans-serif;--body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111715;--surface:#19211f;--stage:#0c1110;--ink:#e6ece9;--muted:#96a49f;--line:#2c3734;--accent:#ff6a3d;--accent-ink:#1a0b05;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111715;--surface:#19211f;--stage:#0c1110;--ink:#e6ece9;--muted:#96a49f;--line:#2c3734;--accent:#ff6a3d;--accent-ink:#1a0b05;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:18px}
+header{display:grid;gap:4px}
+h1{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.02em;margin:0;text-wrap:balance}
+header p{margin:0;color:var(--muted);max-width:60ch}
+.bench{display:grid;gap:18px}
+@media (min-width:860px){.bench{grid-template-columns:minmax(0,1.25fr) minmax(300px,1fr);align-items:start}}
+.left{display:grid;gap:10px;min-width:0}
+.stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:16/10;max-height:70vh;width:100%;touch-action:none;cursor:crosshair}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hint{position:absolute;left:12px;bottom:10px;right:12px;color:var(--muted);font-size:13px;pointer-events:none}
+.busy{position:absolute;top:10px;right:12px;font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.busy[hidden]{display:none}
+.facts{margin:0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;min-height:2.9em}
+.facts b{color:var(--ink);font-weight:600}
+.warn{color:var(--accent)}
+.controls{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+fieldset{border:0;margin:0 0 18px;padding:0;display:grid;gap:8px;min-width:0}
+legend,.label{padding:0;font-family:var(--display);font-weight:500;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.row output{font-variant-numeric:tabular-nums;font-weight:500}
+.choices{display:flex;flex-wrap:wrap;gap:6px}
+.choices button{font:inherit;font-weight:500;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:7px;padding:7px 12px;min-height:38px;cursor:pointer}
+.choices button:hover{border-color:var(--muted)}
+.choices button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--accent);margin:0;height:28px}
+.right{display:grid;gap:18px;min-width:0}
+.presets{display:grid;gap:8px}
+.presets h2{font-family:var(--display);font-weight:500;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:8px 0 0}
+.presets h2:first-child{margin-top:0}
+.presets button{background:var(--surface);text-align:left}
+.presets button:disabled{opacity:.5;cursor:default}
+.presets button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+summary{font-family:var(--display);font-weight:500;cursor:pointer}
+details[open] summary{margin-bottom:6px}
+@media (min-width:860px){.left{position:sticky;top:16px}}
+.reset{justify-self:start;font:inherit;font-weight:500;color:var(--accent);background:transparent;border:0;padding:6px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.note{margin:0;color:var(--muted);font-size:13px;max-width:65ch}
+</style></head>
+<body><main>
+<header><h1>Soundlab prop bench</h1><p>Tap any line to hear it. Every sound is calculated from the object's shape and material, with no recordings.</p></header>
+<div class="bench">
+  <div class="left">
+    <div class="stage" id="stage"><canvas id="view"></canvas><div class="hint" id="hint">Tap the object to hit it there. Drag to turn it.</div><div class="busy" id="busy" hidden>Working…</div></div>
+    <p class="facts" id="facts">Loading…</p>
+  </div>
+  <div class="right">
+  <section class="presets" id="presets" aria-label="Presets"></section>
+  <details class="controls"><summary>Set it up by hand</summary>
+    <fieldset><legend>Object</legend><div class="choices" id="objects"></div></fieldset>
+    <fieldset><legend>Hit it with</legend><div class="choices" id="strikers"></div>
+      <div class="row"><label class="label" for="speed">Speed</label><output id="speedOut" for="speed"></output></div>
+      <input type="range" id="speed" min="0" max="1" step="0.01" value="0.45"></fieldset>
+    <fieldset><legend>Made of</legend><div class="choices" id="materials"></div></fieldset>
+    <fieldset><div class="row"><label class="label" for="size">Size</label><output id="sizeOut" for="size"></output></div>
+      <input type="range" id="size" min="-1" max="1" step="0.01" value="0"></fieldset>
+    <fieldset><div class="row"><label class="label" for="level">Listening level</label></div>
+      <input type="range" id="level" min="0.05" max="1" step="0.01" value="1"></fieldset>
+    <button class="reset" id="reset" type="button">Put it back as it was</button>
+    <p class="note" id="note"></p>
+  </details>
+  </div>
+</div>
+</main>
+<script type="module" src="/src/hit-page.js"></script>
+</body></html>

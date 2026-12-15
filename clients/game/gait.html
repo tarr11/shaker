@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shaker · Six steps</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f4f5ec;
+        --dim: #a5b4b2;
+        --accent: #9df4cc;
+        --line: #344342;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #101718;
+        color: var(--ink);
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        margin: 0;
+      }
+      main {
+        max-width: 760px;
+        margin: auto;
+        padding: 26px 22px 50px;
+      }
+      header,
+      .row,
+      .transport,
+      .controls,
+      footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      header {
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        color: var(--dim);
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 16px;
+      }
+      header b {
+        color: var(--accent);
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      h1 {
+        text-wrap: balance;
+        font-size: clamp(36px, 7vw, 56px);
+        letter-spacing: -0.055em;
+        line-height: 1.05;
+        margin: 24px 0 10px;
+      }
+      p {
+        color: var(--dim);
+        margin: 0 0 20px;
+      }
+      button,
+      a {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+      }
+      button {
+        border: none;
+        background: transparent;
+        font-weight: 600;
+        min-height: 44px;
+        border-radius: 12px;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      button:hover {
+        filter: brightness(1.14);
+      }
+      .controls {
+        align-items: stretch;
+        gap: 14px;
+        margin: 22px 0;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 0;
+        flex: 1;
+        min-width: 0;
+      }
+      #floor {
+        flex: 1.7;
+      }
+      legend,
+      dt,
+      .tag {
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dim);
+        padding: 0 0 6px;
+      }
+      .options {
+        display: flex;
+        padding: 3px;
+        border-radius: 13px;
+        background: #080e0f;
+      }
+      .options button {
+        color: #c0cbca;
+        font-size: 14px;
+        flex: 1;
+        padding: 0 8px;
+      }
+      .options button[aria-pressed='true'] {
+        color: var(--ink);
+        background: #314442;
+        box-shadow: 0 1px 3px #0006;
+      }
+      #listen {
+        width: 100%;
+        background: var(--accent);
+        color: #102722;
+        font-size: 17px;
+        min-height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      #both {
+        width: 100%;
+        margin-top: 8px;
+        min-height: 42px;
+        font-size: 15px;
+      }
+      #status {
+        font-size: 13px;
+        min-height: 20px;
+        margin: 8px 0 12px;
+        text-align: center;
+      }
+      article {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #1a2526;
+        padding: 17px 20px;
+        margin-top: 12px;
+        --tint: #e9bc8d;
+      }
+      article#after {
+        --tint: var(--accent);
+      }
+      article.active {
+        border-color: var(--tint);
+      }
+      .tag {
+        color: var(--tint);
+        padding: 0;
+      }
+      h2 {
+        margin: 1px 0 0;
+        font-size: 20px;
+        letter-spacing: -0.03em;
+      }
+      .play {
+        color: #111;
+        background: var(--tint);
+        border-radius: 50%;
+        width: 46px;
+        height: 46px;
+        flex: none;
+        font-size: 18px;
+      }
+      .wave {
+        display: block;
+        width: 100%;
+        height: 54px;
+        margin: 8px 0;
+        color: var(--tint);
+      }
+      .transport {
+        font-size: 13px;
+        color: var(--dim);
+        font-variant-numeric: tabular-nums;
+      }
+      a {
+        text-underline-offset: 3px;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin: 20px 0 10px;
+        gap: 10px;
+      }
+      dd {
+        font-size: 22px;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+      }
+      dt {
+        padding: 0;
+      }
+      details,
+      footer,
+      #hint {
+        font-size: 14px;
+        color: var(--dim);
+      }
+      details {
+        border-top: 1px solid var(--line);
+        padding: 16px 0;
+      }
+      summary {
+        color: var(--ink);
+        cursor: pointer;
+      }
+      details p {
+        margin: 10px 0;
+      }
+      footer {
+        flex-wrap: wrap;
+      }
+      @media (max-width: 630px) {
+        main {
+          padding: 16px 15px 36px;
+        }
+        h1 {
+          margin-top: 18px;
+        }
+        p {
+          font-size: 14px;
+          margin-bottom: 15px;
+        }
+        .controls {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          margin: 0 0 14px;
+        }
+        #floor {
+          grid-column: span 2;
+        }
+        article {
+          padding: 13px 15px;
+          margin-top: 9px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        .wave {
+          height: 42px;
+          margin: 5px 0;
+        }
+        dt {
+          font-size: 10px;
+          letter-spacing: 0.04em;
+        }
+        dd {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <b
+          ><svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          >
+            <path d="M2 10v4M7 5v14M12 2v20M17 7v10M22 10v4" /></svg
+          >SOUNDLAB</b
+        ><span>Footstep study</span>
+      </header>
+      <h1>Six steps, two models</h1>
+      <p>
+        Hear six alternating footfalls. Each landing varies in speed, angle and tread contact.
+        Compare them with the original two taps at the same pace.
+      </p>
+      <div class="controls">
+        <fieldset id="pace">
+          <legend>Pace</legend>
+          <div class="options">
+            <button value="walk">Walk</button><button value="run">Run</button>
+          </div>
+        </fieldset>
+        <fieldset id="shoe">
+          <legend>Shoe</legend>
+          <div class="options">
+            <button value="trainer">Trainer</button><button value="boot">Boot</button>
+          </div>
+        </fieldset>
+        <fieldset id="floor">
+          <legend>Ground</legend>
+          <div class="options">
+            <button value="oak">Oak</button><button value="concrete">Concrete</button
+            ><button value="gravel">Gravel</button>
+          </div>
+        </fieldset>
+      </div>
+      <button id="listen">▶　Play new footsteps</button>
+      <button id="both">Compare original → new</button>
+      <div style="text-align: center; font-size: 14px; margin-top: 10px">
+        <!--MP3-->
+        <a id="direct" href="/gait.wav">Comparison WAV</a>
+      </div>
+
+      <p id="status" role="status"></p>
+      <label class="row" style="font-size: 14px; color: var(--dim); justify-content: center"
+        ><input
+          type="checkbox"
+          id="speaker"
+          style="width: 18px; height: 18px; accent-color: var(--accent)"
+        />
+        Boost for small speakers</label
+      >
+      <article id="before">
+        <div class="row">
+          <div>
+            <div class="tag">A &nbsp; / &nbsp; Original</div>
+            <h2>Two rubber taps</h2>
+          </div>
+          <button class="play" aria-label="Play original">▶</button>
+        </div>
+        <canvas class="wave" width="1008" height="100"></canvas>
+        <div class="transport"><span></span><a>Save WAV</a></div>
+      </article>
+      <article id="after">
+        <div class="row">
+          <div>
+            <div class="tag">B &nbsp; / &nbsp; Full stance</div>
+            <h2></h2>
+          </div>
+          <button class="play" aria-label="Play full stance">▶</button>
+        </div>
+        <canvas class="wave" width="1008" height="100"></canvas>
+        <div class="transport"><span></span><a>Save WAV</a></div>
+      </article>
+      <dl>
+        <div>
+          <dt>Stance time</dt>
+          <dd id="stance"></dd>
+        </div>
+        <div>
+          <dt>Sole flex</dt>
+          <dd id="depth"></dd>
+        </div>
+        <div>
+          <dt>Floor travel</dt>
+          <dd id="deflection"></dd>
+        </div>
+      </dl>
+      <p id="hint"></p>
+      <details>
+        <summary>How this comparison works</summary>
+        <p>
+          Both tracks use the same six landing times. A repeats a pair of rubber impacts on a freely
+          vibrating panel. B models a 74 kg person, a compressible sole and a moving floor. Each
+          landing varies slightly. The shoe control only changes B. For gravel, A uses the concrete
+          underneath.
+        </p>
+        <p>
+          The trainer has 18 mm of compliant foam. The boot has a firmer 10 mm sole. The oak floor
+          has a spring support and a 150 mm air gap. The slab has a stiffer, heavier support. Gravel
+          adds a loose layer and individual stone rebounds.
+        </p>
+        <p>
+          Each six-step WAV has one playback gain, with peaks matched across tracks. The optional
+          speaker boost reduces deep bass and compresses peaks for audibility on small devices. It
+          starts on for narrow screens. Downloads are always full range. Compare character and
+          timing here. For physical levels, render the plan in Shaker. Measurements describe the
+          first simulated step. They are model predictions.
+        </p>
+      </details>
+      <footer>
+        <a id="plan" download="six-steps.json">Save game plan</a
+        ><span>48 kHz &nbsp;·&nbsp; 16-bit WAV</span>
+      </footer>
+    </main>
+    <script>
+      const { tracks, plan } = /*DATA*/ null
+      const $ = (id) => document.getElementById(id)
+      const hosted = !tracks['run.oak.before'].wav
+      const state = { pace: 'walk', shoe: 'trainer', floor: 'oak' }
+      const url = (data, type = 'audio/wav') => URL.createObjectURL(new Blob([data], { type }))
+      const labels = {
+        oak: 'Oak',
+        concrete: 'Concrete',
+        gravel: 'Gravel',
+        trainer: 'Trainer',
+        boot: 'Boot',
+      }
+      let playing = '',
+        frame = 0,
+        urls = {},
+        pair = {},
+        boundary,
+        offset,
+        version = 0
+      $('plan').href = hosted
+        ? 'data:application/json;charset=utf-8,' +
+          encodeURIComponent(JSON.stringify({ format: 'wav', events: plan }, null, 2))
+        : url(JSON.stringify({ format: 'wav', events: plan }, null, 2), 'application/json')
+      function draw(id, fraction) {
+        const canvas = $(id).querySelector('canvas'),
+          ctx = canvas.getContext('2d')
+        if (!ctx) return
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        const tint = getComputedStyle(canvas).color
+        pair[id].shape.forEach((height, i) => {
+          ctx.globalAlpha = i / 144 < fraction ? 1 : 0.5
+          ctx.fillStyle = tint
+          const h = Math.max(3, height)
+          ctx.fillRect(i * 7, 50 - h / 2, 4, h)
+        })
+      }
+      function status() {
+        const part =
+          playing === 'both'
+            ? elapsed() < boundary
+              ? 'before'
+              : elapsed() < offset
+                ? ''
+                : 'after'
+            : playing
+        $('listen').textContent =
+          playing === 'after' ? '■　Stop footsteps' : '▶　Play new footsteps'
+        $('both').textContent = playing === 'both' ? '■　Stop comparison' : 'Compare original → new'
+        for (const id of ['before', 'after']) {
+          const active = part === id
+          const el = $(id),
+            btn = el.querySelector('button')
+          el.classList.toggle('active', active)
+          btn.textContent = active ? '■' : '▶'
+          btn.setAttribute(
+            'aria-label',
+            (active ? 'Stop ' : 'Play ') + (id === 'before' ? 'original' : 'full stance'),
+          )
+          const t = elapsed() - (playing === 'both' && id === 'after' ? offset : 0)
+          draw(id, active ? t / pair[id].seconds : playing === 'both' && id === 'before' ? 1 : 0)
+        }
+        const message = part
+          ? (part === 'before' ? 'A · Original' : 'B · Full stance') +
+            '　/　Step ' +
+            pair[part].starts.filter(
+              (t) => t <= elapsed() - (playing === 'both' && part === 'after' ? offset : 0),
+            ).length +
+            ' of 6'
+          : playing
+            ? 'Next up · Full stance'
+            : (state.pace === 'walk' ? '110' : '172') +
+              ' steps/min　·　' +
+              ($('speaker').checked ? 'Speaker boost' : 'Matched peaks')
+        if ($('status').textContent !== message) $('status').textContent = message
+      }
+      let context, source, startedAt, pending, watchdog
+      const elapsed = () => (source ? Math.max(0, context.currentTime - startedAt) : 0)
+      function stop() {
+        version++
+        clearTimeout(watchdog)
+        pending?.abort()
+        pending = null
+        if (source) {
+          source.onended = null
+          source.stop()
+          source.disconnect()
+          source = null
+        }
+        playing = ''
+        cancelAnimationFrame(frame)
+        status()
+      }
+
+      // Resample compact previews to the same timeline as the WAV downloads.
+      let decoder
+      async function preview(take, signal) {
+        let data
+        if (take.mp3) data = Uint8Array.from(atob(take.mp3), (ch) => ch.charCodeAt(0)).buffer
+        else {
+          const response = await fetch(take.preview, { signal })
+          if (!response.ok) throw Error('Preview unavailable')
+          data = await response.arrayBuffer()
+        }
+        decoder ??= new OfflineAudioContext(1, 1, 48000)
+        const pcm = (await decoder.decodeAudioData(data)).getChannelData(0)
+        const count = Math.round(take.seconds * 48000)
+        if (pcm.length < count - 2400) throw Error('Incomplete preview')
+        const bytes = new Uint8Array(44 + count * 2)
+        const view = new DataView(bytes.buffer)
+        for (let i = 0; i < Math.min(count, pcm.length); i++)
+          view.setInt16(44 + 2 * i, Math.round(Math.max(-1, Math.min(1, pcm[i])) * 32767), true)
+        return bytes
+      }
+      async function recording(id, signal) {
+        let bytes
+        const take = pair[id]
+        if (take.samples) return $('speaker').checked ? smallSpeaker(take.samples) : take.samples
+        if (take.preview) {
+          try {
+            const decoded = await preview(take, signal)
+            if (signal.aborted) throw Error('Stopped')
+            take.samples = decoded
+            return $('speaker').checked ? smallSpeaker(decoded) : decoded
+          } catch (error) {
+            if (signal.aborted) throw error
+            // Fall back to the original PCM when the browser lacks an MP3 decoder.
+          }
+        }
+        if (take.wav) {
+          bytes = Uint8Array.from(atob(take.wav), (c) => c.charCodeAt(0))
+        } else {
+          const response = await fetch(urls[id + 'Save'], { signal })
+          if (!response.ok) throw Error('Audio request failed (' + response.status + ').')
+          bytes = new Uint8Array(await response.arrayBuffer())
+        }
+        if (signal.aborted) throw Error('Stopped')
+        const view = new DataView(bytes.buffer)
+        if (
+          bytes.length < 44 ||
+          view.getUint32(0) !== 0x52494646 ||
+          view.getUint32(24, true) !== 48000 ||
+          view.getUint16(22, true) !== 1 ||
+          view.getUint16(34, true) !== 16 ||
+          view.getUint32(40, true) + 44 !== bytes.length ||
+          bytes.length !== 44 + 2 * Math.round(take.seconds * 48000)
+        )
+          throw Error('Incomplete audio. Tap to retry.')
+        take.samples = bytes
+        return $('speaker').checked ? smallSpeaker(bytes) : bytes
+      }
+      async function play(id) {
+        const toggle = playing === id || (playing === 'both' && $(id).classList.contains('active'))
+        stop()
+        if (toggle) return
+        const token = version
+        playing = id
+        pending = new AbortController()
+        const fail = (message) => {
+          if (token !== version) return
+          const stuck = context && context.state !== 'running'
+          stop()
+          if (stuck) {
+            context.close().catch(() => {})
+            context = null
+          }
+          $('status').textContent = message
+        }
+        $('status').textContent = 'Starting sound…'
+        if (id === 'both') $('both').textContent = '■　Cancel'
+        if (id === 'after') $('listen').textContent = '■　Cancel'
+        watchdog = setTimeout(
+          () =>
+            fail(
+              context?.state !== 'running'
+                ? 'Audio is paused. Tap again or open the MP3.'
+                : 'Audio took too long. Tap again or open the MP3.',
+            ),
+          6000,
+        )
+        try {
+          const AudioEngine = window.AudioContext || window.webkitAudioContext
+          if (!AudioEngine) throw Error('Web Audio unavailable. Open the MP3 instead.')
+          if (!context || context.state === 'closed') context = new AudioEngine()
+          const resume = context.resume()
+          const parts = id === 'both' ? ['before', 'after'] : [id]
+          const [, clips] = await Promise.all([
+            resume,
+            Promise.all(parts.map((key) => recording(key, pending.signal))),
+          ])
+          if (token !== version) return
+          const gap = 21600
+          const length =
+            clips.reduce((n, bytes) => n + (bytes.length - 44) / 2, 0) + (clips.length - 1) * gap
+          const buffer = context.createBuffer(1, length, 48000)
+          const samples = buffer.getChannelData(0)
+          let cursor = 0
+          for (const bytes of clips) {
+            const data = new DataView(bytes.buffer)
+            for (let i = 44; i < bytes.length; i += 2)
+              samples[cursor++] = data.getInt16(i, true) / 32768
+            cursor += gap
+          }
+          source = context.createBufferSource()
+          source.buffer = buffer
+          source.connect(context.destination)
+          source.onended = () => {
+            if (token === version) stop()
+          }
+          startedAt = context.currentTime
+          source.start()
+          const tick = () => {
+            if (token !== version) return
+            if (elapsed() > 0.015) clearTimeout(watchdog)
+            status()
+            frame = requestAnimationFrame(tick)
+          }
+          tick()
+        } catch (error) {
+          fail(error.message + ' Try opening the audio directly.')
+        }
+      }
+      $('listen').onclick = () => play('after')
+      $('both').onclick = () => play('both')
+      for (const id of ['before', 'after']) $(id).querySelector('button').onclick = () => play(id)
+      // A monitor-only high pass followed by a soft knee. Keep each WAV
+      // download independent of the speaker setting.
+      function smallSpeaker(input) {
+        const data = input.slice()
+        const view = new DataView(data.buffer)
+        const k = 1 - Math.exp((-2 * Math.PI * 145) / 48000)
+        let low = 0
+        for (let i = 44; i < data.length; i += 2) {
+          const x = view.getInt16(i, true) / 32768
+          low += k * (x - low)
+          view.setInt16(i, Math.round(27500 * Math.tanh(3.4 * (x - low))), true)
+        }
+        return data
+      }
+      $('speaker').checked = matchMedia('(max-width: 630px)').matches
+      $('speaker').onchange = update
+      function update() {
+        if (playing) stop()
+        if (!hosted) for (const u of Object.values(urls)) URL.revokeObjectURL(u)
+        for (const key in state)
+          for (const btn of $(key).querySelectorAll('button')) {
+            btn.setAttribute('aria-pressed', btn.value === state[key])
+            btn.onclick = () => {
+              state[key] = btn.value
+              update()
+            }
+          }
+        const { pace, floor, shoe } = state
+        const old = floor === 'gravel' ? 'concrete' : floor
+        const bytes = {}
+        for (const id of ['before', 'after']) {
+          const name = pace + '.' + (id === 'before' ? old + '.before' : floor + '.' + shoe)
+          pair[id] = tracks[name]
+          if (hosted) {
+            urls[id + 'Save'] = '/gait-audio/' + name + '.wav'
+            urls[id] = '/gait-audio/' + name + ($('speaker').checked ? '.boost' : '') + '.wav'
+          } else {
+            bytes[id] = Uint8Array.from(atob(pair[id].wav), (ch) => ch.charCodeAt(0))
+            urls[id + 'Save'] = url(bytes[id])
+            if ($('speaker').checked) bytes[id] = smallSpeaker(bytes[id])
+            urls[id] = url(bytes[id])
+          }
+          const link = $(id).querySelector('a')
+          link.download = name + '.wav'
+          link.href = urls[id + 'Save']
+        }
+        if (hosted) {
+          urls.both =
+            '/gait-audio/' +
+            pace +
+            '.' +
+            floor +
+            '.' +
+            shoe +
+            '.both' +
+            ($('speaker').checked ? '.boost' : '') +
+            '.wav'
+        } else {
+          // One continuous media resource keeps the transition on the same gesture.
+          const gap = 48000 * 2 * 0.45
+          const joined = new Uint8Array(bytes.before.length + gap + bytes.after.length - 44)
+          joined.set(bytes.before)
+          joined.set(bytes.after.subarray(44), bytes.before.length + gap)
+          const view = new DataView(joined.buffer)
+          view.setUint32(4, joined.length - 8, true)
+          view.setUint32(40, joined.length - 44, true)
+          urls.both = url(joined)
+        }
+        if ($('quick')) $('quick').href = pair.after.preview
+        $('direct').href = urls.both
+        boundary = pair.before.seconds
+        offset = boundary + 0.45
+        $('before').querySelector('.transport span').textContent = labels[old] + ' · free panel'
+        $('after').querySelector('h2').textContent =
+          labels[shoe] + ' on ' + labels[floor].toLowerCase()
+        $('after').querySelector('.transport span').textContent =
+          floor === 'oak'
+            ? 'Supported floor'
+            : floor === 'gravel'
+              ? 'Loose stones over concrete'
+              : 'Solid backing'
+        $('stance').textContent = pair.after.stance + ' ms'
+        $('depth').textContent = pair.after.depth + ' mm'
+        $('deflection').textContent = pair.after.floor + ' mm'
+        $('hint').textContent =
+          floor === 'gravel'
+            ? 'Listen for a trail of about ' + pair.after.stones + ' small stone impacts per step.'
+            : floor === 'oak'
+              ? 'Listen for the low floor thump beneath the heel, then the lighter sound of the foot rolling forward.'
+              : 'Listen for the short attack and the sole dragging as the foot pushes off.'
+        status()
+      }
+      update()
+    </script>
+  </body>
+</html>

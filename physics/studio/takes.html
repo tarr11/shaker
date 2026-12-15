@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Shaker · Compare takes</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 740px;
+        padding: 40px 18px;
+        background: #101618;
+        color: #edf6f3;
+        font: 16px system-ui;
+        color-scheme: dark;
+      }
+      header,
+      section,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header {
+        border-bottom: 1px solid #314143;
+        padding-bottom: 20px;
+        color: #9ce7c7;
+        font-weight: 600;
+      }
+      h1 {
+        font-size: clamp(26px, 6vw, 40px);
+        letter-spacing: -0.04em;
+        margin: 28px 0 0;
+      }
+      p {
+        color: #abc0be;
+        line-height: 1.5;
+        margin: 8px 0 20px;
+      }
+      article {
+        background: #192326;
+        border-radius: 16px;
+        padding: 18px;
+        margin: 14px 0;
+        border: 1px solid #304143;
+      }
+      article.playing {
+        border-color: #85ebbc;
+      }
+      article.selected {
+        background: #203634;
+      }
+      h2 {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+        margin: 0;
+        flex: 1;
+        min-width: 120px;
+      }
+      b {
+        font: 600 18px monospace;
+        color: #92e3c3;
+      }
+      button,
+      select,
+      a {
+        font: inherit;
+        font-size: 14px;
+        cursor: pointer;
+        border-radius: 20px;
+        padding: 9px 14px;
+        background: #293b3d;
+        color: #dbece9;
+        border: 0;
+        text-decoration: none;
+      }
+      button[aria-pressed='true'],
+      a#choice {
+        color: #101918;
+        background: #9eebc9;
+      }
+      button:hover,
+      a:hover {
+        outline: 1px solid #96c3be;
+      }
+      audio {
+        width: 100%;
+        margin: 16px 0 8px;
+      }
+      small {
+        color: #abc0be;
+        line-height: 1.8;
+      }
+      footer {
+        margin-top: 10px;
+        justify-content: start;
+      }
+      footer span {
+        color: #ffbd88;
+        font-size: 14px;
+      }
+      [hidden],
+      body.blind .detail {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span>Shaker　/　Listening room</span
+      ><button id="blind" aria-pressed="false">Hide details</button>
+    </header>
+    <h1>Compare takes</h1>
+    <p>Press a letter to play a take. WAV downloads keep their original levels.</p>
+    <label
+      >Playback
+      <select id="monitor">
+        <option value="matched">Match peaks</option>
+        <option value="shared">Boost all equally</option>
+        <option value="original">Original levels</option>
+      </select>
+    </label>
+    <p id="level"></p>
+    <main></main>
+    <section>
+      <p id="status" role="status">Pick a take to keep its recipe.</p>
+      <a hidden id="choice">Save selection</a>
+    </section>
+    <template>
+      <article>
+        <section>
+          <b></b>
+          <h2 class="detail"></h2>
+          <button aria-pressed="false">Pick</button>
+        </section>
+        <audio controls preload="none"></audio>
+        <small class="detail"></small>
+        <footer><a download>WAV</a><a download>Recipe</a><span></span></footer>
+      </article>
+    </template>
+    <!--ASSETS-->
+    <script id="data" type="application/json">
+      __MANIFEST__
+    </script>
+    <script>
+      const { takes } = JSON.parse(document.getElementById('data').textContent)
+      const blind = document.querySelector('#blind')
+      const choice = document.querySelector('#choice')
+      blind.onclick = () => {
+        const state = document.body.classList.toggle('blind')
+        blind.setAttribute('aria-pressed', state)
+        blind.textContent = state ? 'Show details' : 'Hide details'
+      }
+      function embedded(name) {
+        const encoded = document.getElementById(name)
+        const data = atob(encoded.textContent)
+        encoded.remove()
+        const bytes = new Uint8Array(data.length)
+        for (let i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i)
+        return bytes
+      }
+      function url(bytes, type) {
+        return URL.createObjectURL(new Blob([bytes], { type }))
+      }
+      // The renderer writes 24-bit little-endian PCM with a 44-byte header.
+      // Scale a copy for native audio controls, including the first tap on mobile.
+      function sample(bytes, i) {
+        return ((bytes[i] << 8) | (bytes[i + 1] << 16) | (bytes[i + 2] << 24)) >> 8
+      }
+      function preview(bytes, peak) {
+        const copy = bytes.slice()
+        const gain = (0.75 * 8388607) / peak
+        for (let i = 44; i < copy.length; i += 3) {
+          const value = Math.round(sample(bytes, i) * gain)
+          copy[i] = value
+          copy[i + 1] = value >> 8
+          copy[i + 2] = value >> 16
+        }
+        return url(copy, 'audio/wav')
+      }
+      const players = new Map()
+      const recordings = []
+      let loudest = 0
+      for (const { id, label, wav, recipe, diagnostics: d } of takes) {
+        const card = document.querySelector('template').content.firstElementChild.cloneNode(true)
+        const audio = card.querySelector('audio')
+        const bytes = embedded(wav)
+        const original = url(bytes, 'audio/wav')
+        let peak = 0
+        for (let i = 44; i < bytes.length; i += 3) peak = Math.max(peak, Math.abs(sample(bytes, i)))
+        loudest = Math.max(loudest, peak)
+        recordings.push({ audio, bytes, original, peak })
+        audio.setAttribute('aria-label', 'Take ' + id)
+        players.set(id, audio)
+        card.querySelector('b').textContent = id
+        card.querySelector('h2').textContent = label
+        card.querySelector('small').textContent = [
+          d.first_hz && Math.round(d.first_hz) + ' Hz first mode',
+          d.mass_kg && Math.round(d.mass_kg * 1000) + ' g',
+          d.bubbles && d.bubbles + ' bubbles',
+          d.seconds.toFixed(2) + ' s',
+          d.channels === 2 ? 'Stereo' : 'Mono',
+          d.loop && 'Loop',
+        ]
+          .filter(Boolean)
+          .join('  ·  ')
+        const links = card.querySelectorAll('a')
+        links[0].href = original
+        links[0].download = wav
+        links[1].href = url(embedded(recipe), 'application/json')
+        links[1].download = recipe
+        card.querySelector('footer span').textContent = [
+          d.clipped && 'Clipping',
+          ...(d.warnings || []),
+        ]
+          .filter(Boolean)
+          .join(' · ')
+        audio.onplay = () => {
+          for (const other of players.values()) if (other !== audio) other.pause()
+          card.classList.add('playing')
+        }
+        audio.onpause = () => card.classList.remove('playing')
+        const pick = card.querySelector('button')
+        pick.setAttribute('aria-label', 'Pick ' + id)
+        pick.onclick = () => {
+          for (const c of document.querySelectorAll('article')) {
+            c.classList.toggle('selected', card === c)
+            c.querySelector('button').setAttribute('aria-pressed', card === c)
+          }
+          choice.hidden = false
+          choice.href = links[1].href
+          choice.download = 'selected-' + id + '.json'
+          choice.textContent = 'Save recipe ' + id
+          document.querySelector('#status').textContent =
+            'You picked ' + id + '. Tell your agent the letter or save the recipe.'
+        }
+        document.querySelector('main').append(card)
+      }
+      const monitor = document.getElementById('monitor')
+      function setLevels() {
+        const mode = monitor.value
+        document.getElementById('level').textContent = {
+          matched: 'Each take plays at the same peak level. Compare tone and timing.',
+          shared: 'One gain for all takes preserves the differences in volume.',
+          original: 'Calibrated audio at the downloaded level. Quiet sounds may be hard to hear.',
+        }[mode]
+        for (const { audio, bytes, original, peak } of recordings) {
+          audio.pause()
+          if (audio.src && audio.src !== original) URL.revokeObjectURL(audio.src)
+          const reference = mode === 'shared' ? loudest : peak
+          audio.src =
+            mode === 'original' || !reference || (mode === 'shared' && reference >= 0.75 * 8388607)
+              ? original
+              : preview(bytes, reference)
+        }
+      }
+      monitor.onchange = setLevels
+      setLevels()
+      document.addEventListener('keydown', (e) => {
+        if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return
+        const audio = players.get(e.key.toUpperCase())
+        if (audio) {
+          audio.currentTime = 0
+          audio
+            .play()
+            .catch(
+              () =>
+                (document.querySelector('#status').textContent =
+                  'Use the audio controls to start playback.'),
+            )
+        }
+      })
+    </script>
+  </body>
+</html>

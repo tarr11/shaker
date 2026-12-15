@@ -1,0 +1,24 @@
+{
+  "format": "wav",
+  "events": [
+    {
+      "event": "round.start",
+      "design": { "preset": "disc", "set": { "material": "brass", "striker": "rod", "speed": 0.7 } }
+    },
+    { "event": "cart.move", "design": { "example": "15" } },
+    {
+      "event": "chime.catch",
+      "design": { "preset": "bell", "set": { "material": "brass", "striker": "rod" } },
+      "speeds_m_s": [1.4, 1.7, 2.0]
+    },
+    {
+      "event": "chime.miss",
+      "design": { "preset": "splash", "set": { "seconds": 0.65, "volume_ml": 150 } },
+      "takes": 3
+    },
+    {
+      "event": "round.finish",
+      "design": { "preset": "bowl", "set": { "material": "ceramic", "striker": "rod" } }
+    }
+  ]
+}

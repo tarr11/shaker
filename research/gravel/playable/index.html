@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gravel walk · Soundlab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    :root {
+      color-scheme: dark;
+      --paper: #f6f2e8;
+      --muted: #b2c3c2;
+      --lime: #c2ef97;
+      --line: #36494b;
+      --gold: #ffce8e;
+    }
+    body {
+      color: var(--paper);
+      font:
+        16px/1.43 system-ui,
+        sans-serif;
+      margin: 0;
+      background: #111a1c;
+    }
+    main {
+      margin: auto;
+      padding: 24px 18px 38px;
+      max-width: 660px;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header,
+    small {
+      font:
+        12px ui-monospace,
+        monospace;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+    }
+    header b,
+    a,
+    summary {
+      color: var(--lime);
+    }
+    h1 {
+      font-size: clamp(34px, 6vw, 47px);
+      line-height: 1.07;
+      margin: 22px 0 8px;
+      letter-spacing: -0.04em;
+    }
+    p {
+      margin: 6px 0 16px;
+      color: var(--muted);
+    }
+    section {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #1a2629;
+      padding: 18px;
+    }
+    canvas {
+      width: 100%;
+      display: block;
+      height: 96px;
+      margin: 6px 0 12px;
+    }
+    button,
+    select {
+      background: #2b3c40;
+      border: 1px solid transparent;
+      color: var(--paper);
+      min-height: 45px;
+      cursor: pointer;
+      border-radius: 10px;
+      font: inherit;
+      font-weight: 600;
+      padding: 9px 13px;
+      touch-action: manipulation;
+    }
+    button:hover {
+      border-color: var(--lime);
+    }
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
+    }
+    #play {
+      background: var(--lime);
+      color: #122521;
+      font-size: 18px;
+      flex: 1;
+    }
+    #play,
+    #next {
+      height: 52px;
+    }
+    #status {
+      color: var(--gold);
+      letter-spacing: 0;
+      text-align: right;
+    }
+    label {
+      display: block;
+      margin: 15px 0 0;
+      font-weight: 600;
+    }
+    output {
+      color: var(--lime);
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+    input {
+      display: block;
+      margin: 0;
+      width: 100%;
+      accent-color: var(--lime);
+      cursor: pointer;
+      height: 32px;
+    }
+    #options {
+      margin: 10px 0 0;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+    select {
+      font-size: 15px;
+    }
+    #reset {
+      background: none;
+      font-size: 14px;
+      color: var(--muted);
+      padding: 0;
+    }
+    #save {
+      margin: 10px 0;
+      gap: 8px;
+    }
+    #save button {
+      flex: 1;
+      font-size: 15px;
+    }
+    footer {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    details {
+      margin: 18px 0 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-size: 15px;
+    }
+    @media (max-width: 480px) {
+      main {
+        padding: 16px 14px;
+      }
+      header {
+        padding-bottom: 12px;
+      }
+      h1 {
+        margin-top: 16px;
+      }
+      p {
+        font-size: 15px;
+        margin-bottom: 12px;
+      }
+      section {
+        padding: 14px;
+      }
+      canvas {
+        height: 74px;
+      }
+      label {
+        margin-top: 10px;
+      }
+      button {
+        padding: 8px 11px;
+      }
+      #play {
+        font-size: 16px;
+      }
+      #next {
+        font-size: 15px;
+      }
+    }
+  </style>
+  <main>
+    <header><b>▥　SOUNDLAB</b><span>PLAYABLE STUDY / 01</span></header>
+    <h1>Gravel walk</h1>
+    <p>
+      Change one control and replay the same take. Pick a new take to vary the footfalls and scattered
+      stones.
+    </p>
+    <section>
+      <div class="row"><small id="take"></small><small id="status" role="status"></small></div>
+      <canvas width="1100" height="170" aria-hidden="true"></canvas>
+      <div class="row"><button id="play">▶　Play</button><button id="next">New take ↻</button></div>
+      <label
+        ><span class="row">Pace <output id="paceValue"></output></span
+        ><input type="range" id="pace" aria-label="Pace" min="55" max="145" value="76"
+      /></label>
+      <label
+        ><span class="row">Weight <output id="weightValue"></output></span
+        ><input type="range" id="weight" aria-label="Weight" min="0" max="100" value="50"
+      /></label>
+      <label
+        ><span class="row">Gravel <output id="gravelValue"></output></span
+        ><input type="range" id="gravel" aria-label="Gravel" min="0" max="100" value="50"
+      /></label>
+      <div class="row" id="options">
+        <select id="count" aria-label="Length">
+          <option value="1">One step</option>
+          <option value="6" selected>Six steps</option>
+          <option value="12">Twelve steps</option>
+        </select>
+        <button id="reset">Reset controls</button>
+      </div>
+    </section>
+    <div id="save" class="row">
+      <button id="audio">Save WAV ↓</button><button id="json">Scene JSON ↓</button>
+    </div>
+    <footer>
+      <a href="../quick.html">Hear the original recording and detailed reconstruction</a>
+      <details>
+        <summary>How the controls work</summary>
+        <p>
+          One shared shape learned from six footfalls drives ten layers of tone and noise. Each landing
+          varies in timing, pitch and level. Short bursts add the sound of stones shifting.
+        </p>
+        <p>
+          Pace sets the target cadence. Weight affects the bass, pitch and duration of contact. Gravel
+          changes the brightness and number of small impacts. These are artistic controls. Weight is not
+          a measurement in kilograms.
+        </p>
+        <p>
+          The same sound is rendered on your device and exported as a 48 kHz mono WAV. No recording
+          plays in this instrument. A new take starts playing immediately.
+        </p>
+      </details>
+      Based on
+      <a href="https://freesound.org/people/kyles/sounds/452629/">boots on gravel by kyles</a> · CC0
+    </footer>
+  </main>
+  <script type="module">
+    import { render, rate, wav } from '../../primitives/engine.mjs'
+    import { compose } from './compose.mjs'
+    const profile = /*PROFILE*/ null
+    const $ = (id) => document.getElementById(id)
+    const canvas = document.querySelector('canvas'),
+      pen = canvas.getContext('2d')
+    let seed = 42,
+      context,
+      source,
+      animation,
+      timer,
+      scheduled,
+      scene,
+      pcm,
+      peaks
+    const controls = ['pace', 'weight', 'gravel', 'count']
+    function values() {
+      return { ...Object.fromEntries(controls.map((k) => [k, Number($(k).value)])), seed }
+    }
+    function draw(progress = 0) {
+      pen.clearRect(0, 0, 1100, 170)
+      if (!peaks) return
+      peaks.forEach((peak, i) => {
+        const height = 3 + Math.sqrt(peak) * 160
+        pen.fillStyle = i < progress * peaks.length ? '#c2ef97' : '#78a3ac'
+        pen.fillRect(i * 5, 85 - height / 2, 3.6, height)
+      })
+    }
+    function prepare() {
+      clearTimeout(scheduled)
+      if (pcm) return
+      const next = compose(profile, values())
+      const data = render(next)
+      scene = next
+      pcm = data
+      const width = Math.floor(pcm.length / 220)
+      peaks = Array.from({ length: 220 }, (_, i) => {
+        let max = 0
+        for (let j = i * width; j < (i + 1) * width; j++) max = Math.max(max, Math.abs(pcm[j]))
+        return max
+      })
+      draw()
+      $('status').textContent = scene.seconds.toFixed(1) + ' seconds'
+    }
+    function stop() {
+      clearTimeout(timer)
+      cancelAnimationFrame(animation)
+      if (source) {
+        source.onended = null
+        source.stop()
+        source = null
+      }
+      $('play').textContent = '▶　Play'
+      $('status').textContent = pcm ? scene.seconds.toFixed(1) + ' seconds' : ''
+      draw()
+    }
+    function changed() {
+      stop()
+      clearTimeout(scheduled)
+      scene = pcm = peaks = null
+      draw()
+      const { pace, weight, gravel } = values()
+      $('take').textContent = 'TAKE ' + seed
+      $('paceValue').textContent = pace + ' steps/min'
+      $('weightValue').textContent =
+        (weight < 35 ? 'Light' : weight > 65 ? 'Heavy' : 'Medium') + ' · ' + weight
+      $('gravelValue').textContent =
+        (gravel === 0 ? 'Off' : gravel < 35 ? 'Sparse' : gravel > 65 ? 'Dense' : 'Medium') +
+        ' · ' +
+        gravel
+      $('status').textContent = 'Preparing…'
+      scheduled = setTimeout(prepare, 140)
+    }
+    function play() {
+      if (source) {
+        stop()
+        return
+      }
+      function fail() {
+        stop()
+        context?.close().catch(() => {})
+        context = null
+        $('status').textContent = 'Audio blocked. Try Save WAV.'
+      }
+      try {
+        context ??= new (window.AudioContext || window.webkitAudioContext)()
+        const ready = context.resume()
+        prepare()
+        const b = context.createBuffer(1, pcm.length, rate)
+        b.copyToChannel(pcm, 0)
+        const node = (source = context.createBufferSource())
+        node.buffer = b
+        node.connect(context.destination)
+        node.onended = () => {
+          if (source === node) stop()
+        }
+        const start = context.currentTime
+        node.start()
+        $('play').textContent = '■　Stop'
+        $('status').textContent = 'Starting…'
+        timer = setTimeout(fail, 2400)
+        ready.catch(() => {
+          if (source === node) fail()
+        })
+        const times = scene.layers[0].at.map(([t]) => t + 0.046)
+        function tick() {
+          const t = context.currentTime - start
+          if (t > 0) {
+            clearTimeout(timer)
+            draw(t / b.duration)
+            const n = times.filter((v) => v <= t).length
+            $('status').textContent = n ? 'Step ' + n + ' / ' + times.length : 'Playing'
+          }
+          animation = requestAnimationFrame(tick)
+        }
+        tick()
+      } catch {
+        fail()
+      }
+    }
+    function save(audio) {
+      prepare()
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(
+        new Blob([audio ? wav(pcm) : JSON.stringify(scene, null, 2)], {
+          type: audio ? 'audio/wav' : 'application/json',
+        }),
+      )
+      link.download = 'gravel-' + seed + (audio ? '.wav' : '.json')
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    }
+    for (const id of controls) $(id).oninput = changed
+    $('play').onclick = play
+    $('next').onclick = () => {
+      seed = (seed + 1) >>> 0
+      changed()
+      play()
+    }
+    $('reset').onclick = () => {
+      for (const id of controls) $(id).value = id === 'pace' ? 76 : id === 'count' ? 6 : 50
+      changed()
+    }
+    $('audio').onclick = () => save(true)
+    $('json').onclick = () => save(false)
+    changed()
+  </script>
+</html>
