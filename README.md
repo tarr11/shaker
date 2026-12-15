@@ -14,6 +14,10 @@ and renders stereo sound from the moving camera. Edit the bounce on glass
 and render again to hear the new timing. The example includes an editable
 contact list, WAV output and an optional synchronized movie.
 
+[Try the chimes](clients/blender/README.md#try-a-rotating-striker-and-two-chimes)
+to hear a rotating wooden block hit two metal rods. Lengthen one rod in
+Blender and Shaker recalculates how it rings.
+
 ## Where we want to take it
 
 Imagine giving your agent a Blender shot and one direction.
@@ -49,7 +53,7 @@ can import static USD meshes, simulate impacts and footsteps, and export WAVs
 and game sound banks. Agents can [author, audition and export sounds](docs/agents.md)
 through **MCP, HTTP or Python**.
 
-The first Blender integration supports spheres striking stationary rectangular panels.
+Blender auto-Foley supports spheres and moving rigid mesh strikers hitting stationary solid meshes or rectangular panels.
 The [acoustic scene design](docs/acoustic-scene.md#blender-and-auto-foley)
 explains how they fit into the engine and [what remains to build](docs/acoustic-scene.md#implementation-audit).
 

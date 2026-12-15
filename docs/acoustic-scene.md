@@ -64,7 +64,7 @@ differences independently.
 ## Blender and auto-Foley
 
 The [bouncing-ball prototype](../clients/blender/README.md) reads tagged
-objects directly from Blender. Its JSON file holds sphere paths, box bounds,
+objects directly from Blender. Its JSON file holds sphere paths, box bounds, mesh triangles,
 camera poses and estimated contacts. The broader workflow below is a design goal.
 
 Use USD to share scene identity, scale, transforms and timing. Keep acoustic
@@ -118,7 +118,7 @@ vowel transition with synchronized jaw motion and an audible breath.
 
 | Existing work | What it demonstrates | What remains |
 | --- | --- | --- |
-| [Blender auto-Foley](../clients/blender/README.md) | A camera follows impacts inferred from keyed sphere motion on stationary panels. | General contact geometry, simulated force histories and stable bindings across edits. |
+| [Blender auto-Foley](../clients/blender/README.md) | Swept sphere and mesh vertex contacts on stationary objects with a moving listener. | Moving targets, simulated force histories and stable bindings across edits. |
 | [Agent interfaces](agents.md) | MCP, HTTP and Python support authoring, rendering and game export. | A shared edit history and audio inspection tools for the same evolving scene. |
 | [Rust Studio](../physics/src/studio/mod.rs) and [renderer](../physics/src/render.rs) | Prepared bodies, modal response, paired impacts and specialized interactions. | Compose new assemblies and interactions while retaining state across events without adding a special case for each object. |
 | [Guitar](../src/coupled-physics.js), [CPU](../src/coupled-cpu.js) and [WebGPU](../src/coupled-solver.js) | Coupled strings, bridge, board and cavity with multiple execution paths. | Generalize the assembly and measure accuracy and cost on other workloads. |

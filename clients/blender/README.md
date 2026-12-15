@@ -35,6 +35,25 @@ their timing. Verify both WAVs with
 Omit `--film` for a faster audio-only pass. Each run replaces
 the named outputs in the chosen directory.
 
+## Try a rotating striker and two chimes
+
+The second example swings an oak block into the sides of solid brass and
+aluminum cylinders. Edit the swing timing and lengthen the aluminum rod from
+39 to 52 cm. The pitch change comes from solving the new geometry. The
+rotation and positions are keyed in Blender, with no sound markers.
+
+```sh
+mkdir -p target/chimes
+blender -b --factory-startup --python-exit-code 1 -P clients/blender/chimes.py -- target/chimes/original.blend
+blender -b --factory-startup --python-exit-code 1 -P clients/blender/chimes.py -- target/chimes/edit.blend --edit
+python3 clients/blender/foley.py target/chimes/original.blend target/chimes/original --film
+python3 clients/blender/foley.py target/chimes/edit.blend target/chimes/edit --film
+```
+
+Expect contacts on frames 13, 34, 55, 76 and 97 in the first movie and 13,
+29, 46, 76 and 97 in the second. Run the Blender geometry checks with
+`blender -b --factory-startup --python-exit-code 1 -P clients/blender/test_mesh.py`.
+
 ## Use your own animation
 
 Set an active camera, then give mesh objects these custom string properties
@@ -42,8 +61,14 @@ under Object Properties → Custom Properties.
 
 | Property | Value |
 | --- | --- |
-| `shaker_role` | `sphere` for a moving solid ball or `panel` for a stationary axis-aligned box |
+| `shaker_role` | `sphere` for a moving solid ball or `striker` for a moving rigid mesh. Use `panel` for a stationary axis-aligned box or `mesh` for a stationary closed solid |
 | `shaker_material` | Optional override for the active material name, such as `oak`, `glass`, `brass` or `plastic`. See [materials](../../physics/src/material.rs). |
+
+For `striker`, give the object an optional **float** property `shaker_radius`
+in metres (default 0.005). It sets the local contact stiffness through the
+tip radius in the Hertz model. Mass comes from mesh volume and density.
+Use a closed mesh with constant scale and vertex order. Include vertices
+where the prop is supposed to make contact, for example around a heel.
 
 Use metre-scale geometry with equal dimensions for each ball and a flat
 top for each panel. Bake simulations before exporting. The exporter reads
@@ -68,11 +93,21 @@ track records position and the stereo right axis at each frame.
 - The detector estimates top-face arrivals from sampled sphere positions
   within 1 mm of a panel. It interpolates crossings and estimates incoming
   normal speed from recent motion. It can miss bounces between frames.
-  Side impacts, rolling, friction and arbitrary mesh collisions are outside
-  this prototype. Run `python3 clients/blender/test_contacts.py` for detector tests.
-- Shaker approximates the panel by a grid of cubes and solves up to 32 free
-  vibration modes. Decorative supports and bevels are ignored. Each strike
-  uses the sphere's radius, estimated mass and speed. Independent hits ring
+  This fast path handles sphere-on-panel only. Run `python3 clients/blender/test_contacts.py` for detector tests.
+- With a mesh target or striker, Blender sweeps a sphere or individual
+  striker vertices along straight segments between evaluated frames against
+  a triangle search tree. Contact positions and normals are in world space.
+  It keeps the first arrival per pair per frame and suppresses repeats until
+  release. Edge-only contacts, fast curved motion and sparse striker geometry
+  can miss. Use a higher frame rate or subdivide the striker where needed.
+  Rolling, sustained friction and moving targets are outside this prototype.
+- Use one connected, watertight solid per mesh target, up to 100,000 triangles.
+  Shaker voxelizes the actual world-oriented triangles on a coarse grid with
+  at most 32 cells along its longest dimension and a budget of 1,400 cells.
+  Thin walls and small features may disappear. Avoid hollow thin shells.
+- Shaker approximates each target by a grid of cubes and solves up to 32 free
+  vibration modes. Separate supports are ignored. Each strike
+  uses the striker radius, estimated mass and normal speed. Independent hits ring
   for up to two seconds. The shot uses one peak gain across both channels.
 - Pressure and propagation delay use camera position at impact. Stereo pan
   and relative distance gain follow the camera through each decay. This is

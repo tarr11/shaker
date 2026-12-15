@@ -1,4 +1,4 @@
-//! Offline sphere-on-panel Foley. Input is the editable contact list from clients/blender.
+//! Offline impact Foley. Input is the editable contact list from clients/blender.
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 use soundlab_physics::{
@@ -28,6 +28,8 @@ struct Panel {
     material: String,
     origin: Vec3,
     size: Vec3,
+    // Triangle coordinates are in metres relative to origin, with world axes.
+    triangles: Option<Vec<[Vec3; 3]>>,
 }
 #[derive(Deserialize)]
 struct Impact {
@@ -36,6 +38,8 @@ struct Impact {
     panel: String,
     speed: f64,
     radius: f64,
+    normal: Option<Vec3>,
+    volume: Option<f64>,
     material: String,
 }
 
@@ -56,14 +60,43 @@ fn solve(panel: &Panel) -> Result<Object> {
         size.iter().all(|x| (0.001..=10.).contains(x)),
         "Panel size outside 1 mm–10 m"
     );
-    // Aim for two cells through the thickness. Bound solve cost for larger plates.
-    let h = (size[2] / 2.).max(size[0].max(size[1]) / 24.);
-    let [x, y, z] = size.map(|a| (a / h).round().max(1.) as usize);
-    ensure!(
-        x * y * z <= 1400 && x >= 3 && y >= 3,
-        "Use a flat rectangular panel"
-    );
-    let grid = Voxels::block(x, y, z, h);
+    let grid = if let Some(triangles) = &panel.triangles {
+        ensure!(
+            !triangles.is_empty() && triangles.len() <= 100_000,
+            "Invalid triangle count"
+        );
+        for v in triangles.iter().flatten() {
+            ensure!(
+                (0..3).all(|k| (-1e-6..=size[k] + 1e-6).contains(&v[k])),
+                "Triangle outside bounds"
+            );
+        }
+        // Bound both the cost of filling the surface and the modal solve.
+        let mut h = size.into_iter().fold(0., f64::max) / 32.;
+        while size
+            .iter()
+            .map(|a| (a / h).ceil() as usize)
+            .product::<usize>()
+            > 1400
+        {
+            h *= 1.05;
+        }
+        let grid = Voxels::from_closed_surface(triangles.as_flattened().as_flattened(), h, 4, 0.1);
+        ensure!(
+            grid.cells.len() >= 8 && grid.discarded_fraction < 0.05,
+            "Use one closed, connected solid mesh thick enough for voxelization"
+        );
+        grid
+    } else {
+        // Aim for two cells through the thickness. Bound solve cost for larger plates.
+        let h = (size[2] / 2.).max(size[0].max(size[1]) / 24.);
+        let [x, y, z] = size.map(|a| (a / h).round().max(1.) as usize);
+        ensure!(
+            x * y * z <= 1400 && x >= 3 && y >= 3,
+            "Use a flat rectangular panel"
+        );
+        Voxels::block(x, y, z, h)
+    };
     let solid = solid_modes(
         &grid,
         &mat,
@@ -74,7 +107,7 @@ fn solve(panel: &Panel) -> Result<Object> {
         },
     )
     .map_err(anyhow::Error::msg)?;
-    ensure!(!solid.modes.is_empty(), "No audible panel modes");
+    ensure!(!solid.modes.is_empty(), "No audible modes");
     let (centre, mass) = render::centre_of_mass(&solid.nodes, &solid.node_mass);
     let modes = solid.modes.into_iter().map(|m| (m.hz, m.shape)).collect();
     Ok(Object::new(
@@ -112,26 +145,36 @@ fn main() -> Result<()> {
             (0.001..=1.).contains(&e.radius) && (0.001..=30.).contains(&e.speed) && e.time >= 0.,
             "Invalid impact"
         );
-        let mat = material::named(&e.material).context("Unknown sphere material")?;
+        let mat = material::named(&e.material).context("Unknown striker material")?;
         let cam = shot
             .camera
             .get((e.time * shot.fps).round() as usize)
             .context("Impact outside shot")?;
         let range = distance(sub(cam.position, e.position));
         let start = ((e.time + range / AIR.speed) * RATE).round() as usize;
+        let normal = e.normal.unwrap_or([0., 0., 1.]);
+        ensure!(
+            (dot(normal, normal) - 1.).abs() < 0.001,
+            "Expected unit contact normal"
+        );
+        let volume = e.volume.unwrap_or(4. * PI * e.radius.powi(3) / 3.);
+        ensure!(
+            volume.is_finite() && volume > 0. && volume <= 10.,
+            "Invalid striker volume"
+        );
         let hit = render::strike(
             body,
             &Strike {
                 node: body.nearest_surface_node(sub(e.position, p.origin)),
                 striker: Striker {
                     material: mat,
-                    mass: 4. * PI * e.radius.powi(3) * mat.density / 3.,
+                    mass: volume * mat.density,
                     radius: e.radius,
                 },
                 listener: sub(cam.position, p.origin),
                 speed: e.speed,
                 seconds: 2.,
-                direction: Some([0., 0., -1.]),
+                direction: Some(normal.map(|x| -x)),
                 substeps: 16,
                 max_contact: 0.03,
             },

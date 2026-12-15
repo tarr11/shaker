@@ -8,6 +8,8 @@ def detect(shot, tolerance=0.001):
         positions = sphere["positions"]
         radius = sphere["radius"]
         for key, panel in shot["panels"].items():
+            if "triangles" in panel:
+                continue
             x, y, z = panel["origin"]
             w, d, h = panel["size"]
             top = z + h
