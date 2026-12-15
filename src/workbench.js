@@ -30,6 +30,7 @@ export function mountWorkbench(experiments){
   const meterLabel=meter.querySelector('.bench-meter-label'),meterProgress=meter.querySelector('progress');
   const stage=shell.querySelector('.bench-stage'),actions=shell.querySelector('.bench-actions'),timelines=shell.querySelector('.bench-timelines');
   shell.querySelector('.bench-diagnostics').append(notes);app.replaceChildren(shell);document.body.classList.add('workbench');
+  const gallery=location.pathname.endsWith('/experiments/bench/');
   const groups={};let active='coupled',busy=false;
   for(const [name,experiment] of Object.entries(experiments)){
     const {scene,recorder}=experiment;scene.bench=true;scene.focusOn('bench',false);
@@ -37,7 +38,6 @@ export function mountWorkbench(experiments){
     installPinchZoom(scene,wrapper);
     const group=document.createElement('div');group.className='bench-action-group';group.dataset.setup=name;group.hidden=name!==active;
     const runButton=document.getElementById(experiment.run);
-    runButton.hidden=name!==active;
     const runs=document.createElement('div');
     runs.className='bench-run-group';runs.hidden=name!==active;
     runs.append(runButton);
@@ -55,7 +55,7 @@ export function mountWorkbench(experiments){
     scene.onFocus=focus=>{
       if(name!==active)return;
       const overview=focus==='bench'&&!scene.zoomedFromOverview;
-      menuToggle.hidden=overview;
+      menuToggle.hidden=overview&&!gallery;
       if(menuToggle.hidden){showMenu(false);drawer(false);}
       for(const button of camera.querySelectorAll('button[data-focus]')){
         button.setAttribute('aria-pressed',String(button.dataset.focus===focus&&(focus!=='bench'||overview)));
@@ -100,6 +100,16 @@ export function mountWorkbench(experiments){
   shell.querySelector('#bench-fullscreen').onclick=async()=>{
     try{if(document.fullscreenElement){await document.exitFullscreen();return;}await shell.requestFullscreen();if(matchMedia('(pointer:coarse)').matches)await screen.orientation?.lock?.('landscape');}catch{/* Fullscreen/orientation may be unavailable; the bench still fits the viewport. */}
   };
+  const setup=new URLSearchParams(location.search).get('setup');
+  if(['string','air','coupled'].includes(setup)){
+    active=setup;
+    shell.querySelector('#bench-setup').value=setup;
+    if(gallery){
+      const back=document.createElement('a');
+      back.href='../../#experiments';back.textContent='← Experiments';back.style.color='inherit';
+      header.prepend(back);
+    }
+  }
   select(active);
   return {setBusy(value){busy=value;experiments[active].scene.computeProgress=null;shell.querySelector('#bench-setup').disabled=value;updateStatus();},get active(){return active;}};
 }

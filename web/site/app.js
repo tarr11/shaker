@@ -212,7 +212,12 @@ function edit() {
   clearTimeout(timer)
   timer = setTimeout(render, 75)
 }
+window.addEventListener('shaker-preview', () => {
+  pending = false
+  stop()
+})
 function strike() {
+  window.dispatchEvent(new Event('shaker-strike'))
   try {
     context ??= new AudioContext()
     context.resume().catch(() => status('Audio blocked. Tap Strike to retry.', true))

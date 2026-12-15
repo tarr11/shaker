@@ -92,3 +92,40 @@ peak force (`peakForceN`), lowest modeled resonance (`lowestHz`, zero
 if none), number of retained modes (`modes`) and time of flight for the
 direct path (`travelMs`). These are model predictions. The lowest mode
 can be barely audible for a particular strike. Failures return `data.error`.
+
+## Experiment gallery
+
+The [public gallery](https://douglastarr.com/shaker/#experiments) adds
+on-demand previews and standalone experiments to the instrument. The
+standalone WebAssembly build above omits the gallery. Neither build needs
+a running backend once deployed.
+
+To build the full gallery, start with the prerequisites above, Bash,
+FFmpeg with libmp3lame, and Python 3.11 or newer in a virtual environment.
+Install dependencies with `npm ci` and
+`python3 -m pip install -r research/labels/requirements.txt`.
+
+Two studies require local data.
+
+1. Follow the [gravel study](../research/gravel/README.md#reproduce) through
+   the build.py step to populate `test-artifacts/gravel/`. This study includes
+   trimmed, level-adjusted excerpts of [boots on gravel by kyles](https://freesound.org/people/kyles/sounds/452629/)
+   ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)).
+2. Get Footstep-set.zip from [An audio dataset for sound effect variations by Yunyi Liu](https://doi.org/10.5281/zenodo.14286414)
+   ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Run
+   `python3 research/labels/footsteps.py --train /path/to/Footstep-set.zip`.
+   This saves statistics under `data/footsteps/`. Only new filtered-noise
+   renders derived from those statistics go into the site.
+
+Run `npm run build:gallery` from the repository root. The build starts a
+temporary loopback Studio server, renders the examples, stops it, computes
+the guitar and vocal previews, and builds the browser experiments. Serve
+`target/playground/` as above and run `npm run test:gallery`. To test a
+deployment use `node web/gallery-test.mjs https://example.org/shaker/`.
+
+The WebGPU bench uses the original real-time views. Its gallery previews
+use the CPU models for the coupled guitar and isolated string, and the
+analytic reference for the air pulse. The voice previews use the public
+generic vocal tract model. The gallery scales preview peaks for listening
+and preserves the distance ratio for the two pulse examples. The listening
+desk offers the original Rust WAVs and recipes for comparison.

@@ -1,4 +1,4 @@
-import {selectSetup,measurements} from './bench-helpers.mjs';
+import {selectSetup,measurements,benchMenu} from './bench-helpers.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -24,6 +24,7 @@ try {
   assert.ok(Math.abs(speed/343-1)<.03,`speed ${speed}`);
   const attenuation=result.mics[1].amplitude/result.mics[0].amplitude;
   assert.ok(Math.abs(attenuation-.5)<.02,`amplitude ratio ${attenuation}`);
+  await benchMenu(page);
   await page.locator('#time').fill('20');await page.locator('#time').dispatchEvent('input');
   const download=page.waitForEvent('download');await page.click('#wav');assert.equal((await download).suggestedFilename(),'soundlab-pulse.wav');
   // Observe the real output graph, including channel routing and rendered sound.

@@ -1,6 +1,6 @@
 # Shaker
 
-[**Try Shaker in your browser**](https://douglastarr.com/shaker/) · [Build or embed the WebAssembly player](web/README.md)
+[**Try Shaker in your browser**](https://douglastarr.com/shaker/) · [Explore the experiments](https://douglastarr.com/shaker/#experiments) · [Build or embed the WebAssembly player](web/README.md)
 
 Shaker is an open-source tool for creating sound with physics. **Our vision is
 a sound companion for Blender.** Animate a scene in Blender, then use Shaker

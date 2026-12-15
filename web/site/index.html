@@ -8,13 +8,14 @@
       name="description"
       content="Strike a virtual mug, bottle or bell. Hear Rust physics rendered in your browser with WebAssembly."
     />
-    <link rel="stylesheet" href="style.css?v=2" />
+    <link rel="stylesheet" href="style.css?v=3" />
     <link rel="icon" href="mark.svg" />
   </head>
   <body>
     <header>
       <img width="38" height="38" src="mark.svg" alt="" /><b>Shaker</b
       ><span>Acoustic playground</span>
+      <a class="browse" href="#experiments">Experiments ↓</a>
       <a href="https://github.com/tarr11/shaker" target="_blank" rel="noopener"
         ><svg viewBox="0 0 24 24">
           <path
@@ -203,6 +204,52 @@
       </details>
       <a href="#instrument">↑ Back to the instrument</a>
     </section>
-    <script type="module" src="app.js?v=2"></script>
+    <section id="experiments" aria-labelledby="collection">
+      <h2 id="collection">Experiments</h2>
+      <p>
+        What would a diamond guitar sound like? Can noise pass for footsteps? Pick a question and
+        tap a sound to listen. Tap again to stop.
+      </p>
+      <nav aria-label="Filter experiments"></nav>
+      <div class="gallery-note">
+        Previews load on demand and use adjusted listening levels. The interactive 3D bench requires
+        WebGPU. <span role="status"></span>
+      </div>
+      <div class="catalog"></div>
+      <details>
+        <summary>About the experiments and recordings</summary>
+        <p>
+          The quick comparisons are renders from Shaker’s Rust and JavaScript experiments. The
+          pressure pulse uses the analytic reference at reduced speed. The voice model simulates
+          sustained vowels. It cannot speak sentences.
+        </p>
+        <p>
+          The gravel comparison includes a trimmed, level-adjusted excerpt of
+          <a href="https://freesound.org/people/kyles/sounds/452629/">boots on gravel by kyles</a>
+          (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>). The other gravel
+          tracks reconstruct the sound or generate new steps.
+        </p>
+        <p>
+          The label experiment uses statistics learned from Yunyi Liu’s
+          <a href="https://doi.org/10.5281/zenodo.14286414"
+            >An audio dataset for sound effect variations</a
+          >
+          (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Shaker generates
+          new noise for each surface using those statistics.
+        </p>
+        <p>
+          Compare predictions with measurements in the
+          <a href="https://github.com/tarr11/shaker/blob/main/docs/strength.md"
+            >ceramic mug validation study</a
+          >
+          or explore the
+          <a href="https://github.com/tarr11/shaker/blob/main/docs/experiments.md">physics notes</a
+          >.
+        </p>
+      </details>
+      <a href="#instrument">↑ Back to the instrument</a>
+    </section>
+    <!--EXPERIMENTS-->
+    <script type="module" src="app.js?v=3"></script>
   </body>
 </html>
