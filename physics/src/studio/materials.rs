@@ -12,6 +12,8 @@ use std::{
     sync::OnceLock,
 };
 
+pub mod solver;
+
 const FORMAT: &str = "shaker-material-1";
 const LIMIT: u64 = 16384;
 const PROPERTY_FORMAT: &str = "shaker-property-1";
@@ -19,6 +21,7 @@ static INSTALLED: OnceLock<Library> = OnceLock::new();
 
 #[derive(Default)]
 struct Library {
+    solvers: BTreeMap<String, solver::Solver>,
     properties: BTreeMap<String, Property>,
     materials: BTreeMap<String, Definition>,
     defaults: BTreeMap<String, ContactEdits>,
@@ -99,6 +102,17 @@ impl Library {
                 ensure!(previous.is_none(), "Multiple properties bind {tool}.{key}");
             }
         }
+        for (action, id) in &def.solvers {
+            ensure!(
+                matches!(action.as_str(), "scrape" | "rub"),
+                "Unsupported sliding solver action {action}"
+            );
+            let solver = self
+                .solvers
+                .get(id)
+                .with_context(|| format!("Install solver {id} first"))?;
+            solver.validate(def, self)?;
+        }
         Ok(defaults)
     }
 }
@@ -117,6 +131,8 @@ struct Definition {
     restitution: f64,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     properties: BTreeMap<String, f64>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    solvers: BTreeMap<String, String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     label: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -149,6 +165,7 @@ impl Definition {
             contact_young_gpa: m.contact_young / 1e9,
             restitution: m.restitution,
             properties: BTreeMap::new(),
+            solvers: BTreeMap::new(),
             label: None,
             author: None,
             license: None,
@@ -309,6 +326,12 @@ fn read_folder(dir: &Path, mut add: impl FnMut(&Path, &[u8]) -> Result<String>) 
 pub fn load() -> Result<()> {
     let dir = directory()?;
     let mut library = Library::default();
+    read_folder(&dir.join("solvers"), |_, bytes| {
+        let solver = solver::Solver::parse(bytes)?;
+        let id = solver.id().to_owned();
+        library.solvers.insert(id.clone(), solver);
+        Ok(id)
+    })?;
     read_folder(&dir.join("properties"), |_, bytes| {
         let p = read_property(bytes)?;
         let id = p.id.clone();
@@ -422,34 +445,39 @@ pub fn command(args: &[String]) -> Result<()> {
                 println!("{}", String::from_utf8(data)?);
                 return Ok(());
             }
-            fs::create_dir_all(&dir)?;
-            let path = dir.join(format!("{id}.json"));
-            // Publish only complete files, without replacing another install.
-            let tmp = dir.join(format!(".{}.{}.tmp", id, std::process::id()));
-            let mut out = fs::File::create_new(&tmp)?;
-            let result = (|| -> Result<()> {
-                out.write_all(&data)?;
-                out.sync_all()?;
-                drop(out);
-                fs::hard_link(&tmp, &path).with_context(|| {
-                    format!(
-                        "Cannot install {} without overwriting an existing file",
-                        path.display()
-                    )
-                })?;
-                Ok(())
-            })();
-            fs::remove_file(tmp)?;
-            result?;
-            println!(
-                "Installed {} in {}. Restart any open Studio or MCP server.",
-                id,
-                dir.display()
-            );
+            install(&dir, &id, &data)?;
         }
         _ => {
             bail!("Usage: studio materials list | properties | show ID | check FILE | install FILE")
         }
     }
+    Ok(())
+}
+
+fn install(dir: &Path, id: &str, data: &[u8]) -> Result<()> {
+    fs::create_dir_all(dir)?;
+    let path = dir.join(format!("{id}.json"));
+    // Publish only complete files, without replacing another install.
+    let tmp = dir.join(format!(".{}.{}.tmp", id, std::process::id()));
+    let mut out = fs::File::create_new(&tmp)?;
+    let result = (|| -> Result<()> {
+        out.write_all(data)?;
+        out.sync_all()?;
+        drop(out);
+        fs::hard_link(&tmp, &path).with_context(|| {
+            format!(
+                "Cannot install {} without overwriting an existing file",
+                path.display()
+            )
+        })?;
+        Ok(())
+    })();
+    fs::remove_file(tmp)?;
+    result?;
+    println!(
+        "Installed {} in {}. Restart any open Studio or MCP server.",
+        id,
+        dir.display()
+    );
     Ok(())
 }

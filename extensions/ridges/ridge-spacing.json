@@ -1,0 +1,8 @@
+{
+  "type": "shaker-property-1",
+  "id": "ridge-spacing",
+  "description": "Distance between adjacent ridges along the sliding path.",
+  "unit": "mm",
+  "min": 0.5,
+  "max": 20
+}

@@ -1,0 +1,5 @@
+{
+  "type": "shaker-sliding-force-1",
+  "id": "ridges-v1",
+  "inputs": [{ "property": "ridge-spacing", "unit": "mm" }]
+}

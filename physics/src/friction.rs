@@ -74,7 +74,7 @@ impl Sliding {
         response(at, air, self.force(at, samples), self.friction)
     }
 }
-fn response(at: Contact, air: &Air, force: Vec<f64>, friction: f64) -> Vec<f64> {
+pub(crate) fn response(at: Contact, air: &Air, force: Vec<f64>, friction: f64) -> Vec<f64> {
     let samples = force.len();
     let body = at.body;
     let n = body.normals[at.node];

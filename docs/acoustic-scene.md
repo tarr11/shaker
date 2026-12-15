@@ -97,8 +97,8 @@ and output. Give them no ambient filesystem, network or process access.
 An external Python client runs under its host's permissions. Importing someone
 else's scene must never confer those permissions on their code.
 
-The extension runtime, package format and distribution service remain open.
-WebAssembly is one candidate for isolated execution.
+Native Studio now supports [WebAssembly sliding force solvers](../extensions/README.md)
+for rubbing and scraping. Other solver interfaces and distribution remain open.
 
 ## Voice as the long-term test
 

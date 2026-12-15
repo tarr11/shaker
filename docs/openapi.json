@@ -1312,6 +1312,40 @@
               "type": "string"
             }
           },
+          "solvers": {
+            "type": "object",
+            "description": "Installed solver interfaces and material assignments. Contains no module bytes.",
+            "properties": {
+              "definitions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "const": "shaker-sliding-force-1" },
+                    "inputs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "property": { "type": "string" },
+                          "unit": { "type": "string" }
+                        },
+                        "required": ["property", "unit"]
+                      }
+                    }
+                  },
+                  "required": ["type", "inputs"]
+                }
+              },
+              "assignments": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": { "type": "string" }
+                }
+              }
+            }
+          },
           "material_properties": {
             "type": "object",
             "description": "Shared numeric properties. Explicit contact settings override bound material values.",

@@ -10,6 +10,10 @@ See the [JSON library](../materials/README.md) for local installation and
 validation. Restart the worker after an install. Share the material file
 with the recipe so another machine can resolve the same ID.
 
+Check `solvers.assignments` for material-specific rub and scrape models.
+The render diagnostics name the active extension in `solver`. Install
+[solver packages](../extensions/README.md) separately on the worker.
+
 Check `material_properties.definitions` and `material_properties.values`
 in the full catalog for shared properties. A binding supplies a default
 for one action control. Explicit recipe contacts take precedence. For

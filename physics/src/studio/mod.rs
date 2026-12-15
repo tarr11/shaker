@@ -507,6 +507,7 @@ impl Body {
         let mut stems = None;
         let mut times = vec![0.];
         let sliding = matches!(r.striker.as_str(), "scrape" | "rub" | "roll");
+        let mut solver_id = None;
         let hit = if sliding {
             if o.modes.is_empty() {
                 return Err(
@@ -529,15 +530,24 @@ impl Body {
                 }
                 .render(a, &AIR, samples)
             } else {
-                crate::friction::Sliding {
-                    speed: r.speed,
-                    load: r.setting("load_n"),
-                    friction: r.setting("friction"),
-                    grain,
-                    roughness,
-                    seed,
-                }
-                .render(a, &AIR, samples)
+                let friction = r.setting("friction");
+                let force = if let Some((id, force)) =
+                    materials::solver::run(r, a, samples).map_err(|e| format!("{e:#}"))?
+                {
+                    solver_id = Some(id);
+                    force
+                } else {
+                    crate::friction::Sliding {
+                        speed: r.speed,
+                        load: r.setting("load_n"),
+                        friction,
+                        grain,
+                        roughness,
+                        seed,
+                    }
+                    .force(a, samples)
+                };
+                crate::friction::response(a, &AIR, force, friction)
             };
             render::Hit {
                 audio,
@@ -626,6 +636,9 @@ impl Body {
             "first_hz":o.modes.first().map(|m|m.hz),"last_hz":o.modes.last().map(|m|m.hz),
             "contact_ms":hit.contact_ms,"peak_pa":peak,"peak_db":20.*(peak/2e-5).log10(),
             "clipped":peak>render::FULL_SCALE_PA,"node":point,"seconds":seconds,"impact_times":times,"partner_mass_kg":partner.map(|b|b.body.mass)});
+        if let Some(id) = solver_id {
+            info["solver"] = json!(id);
+        }
         if let Some(metrics) = gait_info {
             info["gait"] = metrics;
         }

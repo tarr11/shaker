@@ -160,6 +160,7 @@ fn run() -> Result<(), String> {
     let mut studio = Studio::default();
     match args.as_slice() {
         [] => serve(8371),
+        [cmd, rest @ ..] if cmd=="solvers" => materials::solver::command(rest).map_err(|e| format!("{e:#}")),
         [cmd, rest @ ..] if cmd=="materials" => materials::command(rest).map_err(|e| format!("{e:#}")),
         [cmd] if cmd=="agent-worker" => {
             // Exit even if a client forcibly kills the MCP bridge.

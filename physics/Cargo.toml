@@ -8,6 +8,7 @@ publish = false
 
 [dependencies]
 anyhow = { optional = true, version = "1.0.105" }
+wasmi = { version = "2.0.6", optional = true, default-features = false, features = ["stable", "std", "validate", "portable-dispatch"] }
 base64 = "0.22"
 faer = { optional = true, version = "0.24" }
 gltf = { optional = true, version = "1.4.1", default-features = false, features = ["names", "utils"] }
@@ -23,7 +24,7 @@ zip = { optional = true, version = "4", default-features = false }
 
 [features]
 default = ["studio"]
-studio = ["dep:anyhow", "dep:faer", "dep:gltf", "dep:hound", "dep:openusd", "dep:openusd-schemas", "dep:tiny_http", "dep:zip"]
+studio = ["dep:wasmi", "dep:anyhow", "dep:faer", "dep:gltf", "dep:hound", "dep:openusd", "dep:openusd-schemas", "dep:tiny_http", "dep:zip"]
 
 [[bin]]
 name = "studio"

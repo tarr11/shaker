@@ -150,3 +150,9 @@ move it outside the folder. Invalid files stop startup with the path and
 reason. Recipes and Blender shots reference IDs, so commit the JSON alongside
 your project to keep old renders reproducible. Per-recipe overrides still
 take priority over installed bulk properties.
+
+## Supply a custom contact model
+
+Assign a separately installed [WebAssembly force solver](../extensions/README.md)
+to rub or scrape with `"solvers": {"scrape": "ridges-v1"}`. The solver can
+read your own properties. Install it before installing the material.

@@ -26,6 +26,9 @@ from Studio’s **My materials**. Adding a material needs no code or rebuild.
 [Define a reusable property](materials/README.md#define-a-property-once)
 such as surface roughness and hear it affect scraping, rolling and footsteps.
 
+For a custom contact model, [write a WebAssembly solver](extensions/README.md)
+for rubbing or scraping and attach it to a material without rebuilding Shaker.
+
 ## Where we want to take it
 
 Imagine giving your agent a Blender shot and one direction.
