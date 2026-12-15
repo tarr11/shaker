@@ -2,14 +2,50 @@
 
 [**Try Shaker in your browser**](https://douglastarr.com/shaker/) · [Build or embed the WebAssembly player](web/README.md)
 
-Shaker turns labeled 3D objects into sounds using physics. Use the
-[agent guide](docs/agents.md) to author, audition and export through **MCP,
-HTTP or Python**. Studio opens the same recipes for listening and editing.
+Shaker is an open-source tool for creating sound with physics. **Our vision is
+a sound companion for Blender.** Animate a scene in Blender, then use Shaker
+to hear it from anywhere in the scene.
+
+## A Blender workflow we want to build
+
+Imagine giving your agent a Blender shot and one direction.
+
+> Add the Foley for the passenger stepping down from the rickshaw. I want to
+> hear the wooden step creak, then the crunch of gravel under her boots.
+
+That’s **auto-Foley** — creating sound effects from the action in an animation.
+The shot already tells us where the boot moves, how fast it moves and when it
+reaches the ground. Here’s how we want Shaker to use that information.
+
+1. **Follow the animation.** Bring in geometry, scale and timing through USD.
+   Use contacts from the physics simulation when available. For hand-animated
+   motion, let the agent estimate when the heel lands and the toe lifts, and
+   flag uncertain moments for review.
+2. **Give the objects a sound.** Assign a leather sole, a wooden step and loose
+   gravel. Use the motion and materials to drive each interaction. Let the wood
+   keep vibrating as the boot hits the road.
+3. **Listen from the shot.** Put a virtual microphone beside the camera or
+   down by the wheel. Let the agent audition both, isolate the creak and adjust
+   it while you listen.
+
+The payoff is in the next edit. Retime the step in Blender and the sound should
+follow. Move the microphone and hear the same performance from a new position.
+Keep the materials, contact timing and microphone choices editable so a human
+or an agent can pick up where the last one left off.
+
+## What works today
+
+You can [strike an object in your browser](https://douglastarr.com/shaker/),
+change its material and hear how a room changes the result. The local Studio
+can import static USD meshes, simulate impacts and footsteps, and export WAVs
+and game sound banks. Agents can [author, audition and export sounds](docs/agents.md)
+through **MCP, HTTP or Python**.
+
+Animated Blender scene import and automatic Foley synchronization are planned.
+The [acoustic scene design](docs/acoustic-scene.md#blender-and-auto-foley)
+explains how they fit into the engine and [what remains to build](docs/acoustic-scene.md#implementation-audit).
 
 Shaker was previously called Soundlab. Existing commands, packages and API identifiers retain the `soundlab` name.
-
-The [acoustic scene design and implementation audit](docs/acoustic-scene.md)
-describe the direction beyond individual objects, from spatial Foley to voice.
 
 ## Quick start
 
