@@ -6,7 +6,15 @@ Shaker is an open-source tool for creating sound with physics. **Our vision is
 a sound companion for Blender.** Animate a scene in Blender, then use Shaker
 to hear it from anywhere in the scene.
 
-## A Blender workflow we want to build
+## Try Blender auto-Foley
+
+[Render the bouncing-ball example](clients/blender/README.md) or bring your
+own tagged Blender shot. Shaker detects a ball landing on oak, glass and brass
+and renders stereo sound from the moving camera. Edit the bounce on glass
+and render again to hear the new timing. The example includes an editable
+contact list, WAV output and an optional synchronized movie.
+
+## Where we want to take it
 
 Imagine giving your agent a Blender shot and one direction.
 
@@ -41,7 +49,7 @@ can import static USD meshes, simulate impacts and footsteps, and export WAVs
 and game sound banks. Agents can [author, audition and export sounds](docs/agents.md)
 through **MCP, HTTP or Python**.
 
-Animated Blender scene import and automatic Foley synchronization are planned.
+The first Blender integration supports spheres striking stationary rectangular panels.
 The [acoustic scene design](docs/acoustic-scene.md#blender-and-auto-foley)
 explains how they fit into the engine and [what remains to build](docs/acoustic-scene.md#implementation-audit).
 
