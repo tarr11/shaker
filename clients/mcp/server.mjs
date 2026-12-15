@@ -249,7 +249,7 @@ function tool(name, description, shape, fn, readOnly = false) {
 }
 tool(
   'catalog',
-  'List object and water presets, room names, materials and actions. Specify striker to get its adjustable controls and units.',
+  'List object and water presets, room names, materials, shared property definitions and values, and actions. Specify striker to get its adjustable controls and units.',
   { striker: z.string().optional() },
   async ({ striker }, call) => {
     const { controls, ...catalog } = await call('/v1/catalog')

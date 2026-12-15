@@ -67,6 +67,49 @@ with tempfile.TemporaryDirectory() as folder:
     cabinet = json.loads(cli("show", "cabinet-oak"))
     assert cabinet["density_kg_m3"] == 623 and cabinet["contact_young_gpa"] == 1.2
     assert "cabinet-oak" in cli("list").splitlines()
+    materials = root / "materials"
+    definition = materials / "properties/surface-roughness.json"
+    schema = json.loads(definition.read_text())
+    polished = materials / "polished-oak.json"
+    rough = materials / "rough-oak.json"
+    cli("install", polished, ok=False)
+    for change in [
+        {"id": "../outside"},
+        {"bindings": {"rub": "unknown"}},
+        {"bindings": {"unregistered": "roughness_um"}},
+        {"unit": "mm"},
+        {"max": 101},
+        {"min": 100},
+        {"script": "invalid"},
+    ]:
+        trial.write_text(json.dumps({**schema, **change}))
+        cli("check", trial, ok=False)
+    cli("install", definition)
+    cli("install", definition, ok=False)
+    cli("install", polished)
+    cli("install", rough)
+    trial.write_text(json.dumps({**schema, "id": "second"}))
+    cli("install", trial)
+    trial.write_text(json.dumps({**schema, "id": "future", "bindings": {}}))
+    cli("install", trial)
+    for values in [
+        {"surface-roughness": 0},
+        {"surface-roughness": 101},
+        {"surface-roughness": 4, "second": 7},
+        {"unknown": 3},
+    ]:
+        trial.write_text(
+            json.dumps({**preset, "id": "test-wood", "properties": values})
+        )
+        cli("check", trial, ok=False)
+    trial.write_text(
+        json.dumps({**preset, "id": "test-wood", "properties": {"future": 3}})
+    )
+    cli("install", trial)
+    assert json.loads(cli("show", "test-wood"))["properties"] == {"future": 3}
+    props = json.loads(cli("properties"))
+    assert props["definitions"]["surface-roughness"] == schema
+    assert props["values"]["rough-oak"] == {"surface-roughness": 60}
     server = subprocess.Popen(
         [studio, "agent-worker"],
         env=env,
@@ -81,9 +124,29 @@ with tempfile.TemporaryDirectory() as folder:
             client.recipe(description="japanese-hinoki bar")["material"] == preset["id"]
         )
 
+        assert client.catalog()["material_properties"] == props
+
+        def scrape(material, override=None):
+            settings = {"material": material, "striker": "scrape", "speed": 0.35}
+            if override is not None:
+                settings["contacts"] = {"scrape": {"roughness_um": override}}
+            return client.render(preset="board", set=settings)[0]
+
+        a1 = scrape("polished-oak")
+        a2 = scrape("rough-oak")
+        assert a1 != a2
+        assert a1 == scrape("polished-oak", 1)
+        assert a2 == scrape("rough-oak", 60)
+        assert a2 != scrape("rough-oak", 1)
+        # With the same override, both finishes give the same contact response.
+        assert a1 == scrape("rough-oak", 1)
+        print("Shared property, catalog and explicit overrides passed")
+
         def render(name):
             return client.render(preset="bar", set={"material": name, "striker": "rod"})
 
+        # Neither finish binds a rod strike.
+        assert render("rough-oak")[0] == render("polished-oak")[0]
         oak, a = render("oak")
         wood, b = render(preset["id"])
         assert wood != oak and b["peak_pa"] > 0 and b["first_hz"] != a["first_hz"]
@@ -97,3 +160,7 @@ with tempfile.TemporaryDirectory() as folder:
     finally:
         server.stdin.close()
         server.wait(timeout=10)
+
+    # Startup cannot silently discard a missing property dependency.
+    (directory / "properties" / "surface-roughness.json").unlink()
+    cli("list", ok=False)

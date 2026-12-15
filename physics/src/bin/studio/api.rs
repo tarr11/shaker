@@ -17,6 +17,7 @@ pub fn catalog() -> Result<Reply, String> {
         })
         .collect();
     json_reply(json!({"objects":objects,"materials":materials::names(),
+        "material_properties":materials::catalog(),
         "strikers":["mallet","knuckle","rod","peg","step","gait","latch","floor","drop","rattle","roll","rub","scrape","pair"],
         "rooms":words::spaces().iter().map(|p|p.0).chain(["dry"]).collect::<Vec<_>>(),
         "water":water::presets(),"controls":soundlab_physics::studio::CONTROLS}))

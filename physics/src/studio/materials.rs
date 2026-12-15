@@ -1,6 +1,6 @@
 //! Data-only material library. Native tools take one snapshot at startup so a
 //! cached solve and a later strike always see the same physical properties.
-use super::{MATERIALS, Properties};
+use super::{CONTROLS, ContactEdits, MATERIALS, Properties};
 use crate::material::{self, Material};
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
@@ -14,7 +14,94 @@ use std::{
 
 const FORMAT: &str = "shaker-material-1";
 const LIMIT: u64 = 16384;
-static INSTALLED: OnceLock<BTreeMap<String, Definition>> = OnceLock::new();
+const PROPERTY_FORMAT: &str = "shaker-property-1";
+static INSTALLED: OnceLock<Library> = OnceLock::new();
+
+#[derive(Default)]
+struct Library {
+    properties: BTreeMap<String, Property>,
+    materials: BTreeMap<String, Definition>,
+    defaults: BTreeMap<String, ContactEdits>,
+}
+
+#[derive(Serialize, Deserialize, Debug)]
+#[serde(deny_unknown_fields)]
+struct Property {
+    #[serde(rename = "type")]
+    format: String,
+    id: String,
+    description: String,
+    unit: String,
+    min: f64,
+    max: f64,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    bindings: BTreeMap<String, String>,
+}
+
+impl Property {
+    fn validate(&self) -> Result<()> {
+        ensure!(self.format == PROPERTY_FORMAT, "Expected {PROPERTY_FORMAT}");
+        validate_id(&self.id)?;
+        ensure!(
+            !self.description.trim().is_empty()
+                && self.description.len() <= 512
+                && self.unit.len() <= 32
+                && !self
+                    .description
+                    .chars()
+                    .chain(self.unit.chars())
+                    .any(char::is_control),
+            "Use a single-line description and unit"
+        );
+        ensure!(self.min < self.max, "Property min must be below max");
+        for (tool, key) in &self.bindings {
+            let control = CONTROLS
+                .iter()
+                .find(|(name, _)| *name == tool)
+                .and_then(|(_, params)| params.iter().find(|p| p.key == key))
+                .with_context(|| format!("Unknown binding {tool}.{key}"))?;
+            ensure!(
+                control.key != "seed",
+                "Random seeds are not physical properties"
+            );
+            ensure!(
+                control.unit == self.unit && self.min >= control.min && self.max <= control.max,
+                "{tool}.{key} requires {}–{} {}",
+                control.min,
+                control.max,
+                control.unit
+            );
+        }
+        Ok(())
+    }
+}
+
+impl Library {
+    fn resolve_defaults(&self, def: &Definition) -> Result<ContactEdits> {
+        let mut defaults = ContactEdits::new();
+        for (id, &value) in &def.properties {
+            let property = self
+                .properties
+                .get(id)
+                .with_context(|| format!("Unknown property {id}. Install its definition first"))?;
+            ensure!(
+                (property.min..=property.max).contains(&value),
+                "{id} must be {}–{} {}",
+                property.min,
+                property.max,
+                property.unit
+            );
+            for (tool, key) in &property.bindings {
+                let previous = defaults
+                    .entry(tool.clone())
+                    .or_default()
+                    .insert(key.clone(), value);
+                ensure!(previous.is_none(), "Multiple properties bind {tool}.{key}");
+            }
+        }
+        Ok(defaults)
+    }
+}
 
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
@@ -28,6 +115,8 @@ struct Definition {
     poisson: f64,
     contact_young_gpa: f64,
     restitution: f64,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    properties: BTreeMap<String, f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     label: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -59,6 +148,7 @@ impl Definition {
             poisson: m.poisson,
             contact_young_gpa: m.contact_young / 1e9,
             restitution: m.restitution,
+            properties: BTreeMap::new(),
             label: None,
             author: None,
             license: None,
@@ -80,14 +170,7 @@ impl Definition {
     fn validate(&self) -> Result<()> {
         ensure!(self.format == FORMAT, "Expected {FORMAT}");
         let id = &self.id;
-        ensure!(
-            (1..=64).contains(&id.len())
-                && id.as_bytes()[0].is_ascii_lowercase()
-                && id
-                    .bytes()
-                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'),
-            "Use a lowercase ID starting with a letter, up to 64 letters, digits or hyphens"
-        );
+        validate_id(id)?;
         ensure!(
             material::builtin(id).is_none() && id != "aluminum",
             "Reserved material ID {id}"
@@ -124,6 +207,18 @@ impl Definition {
     }
 }
 
+fn validate_id(id: &str) -> Result<()> {
+    ensure!(
+        (1..=64).contains(&id.len())
+            && id.as_bytes()[0].is_ascii_lowercase()
+            && id
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'),
+        "Use a lowercase ID starting with a letter, up to 64 letters, digits or hyphens"
+    );
+    Ok(())
+}
+
 fn directory() -> Result<PathBuf> {
     for (key, suffix) in [
         ("SHAKER_MATERIALS", ""),
@@ -140,7 +235,7 @@ fn directory() -> Result<PathBuf> {
     bail!("Set SHAKER_MATERIALS to an absolute directory")
 }
 
-fn read(path: &Path) -> Result<Definition> {
+fn read(path: &Path) -> Result<Vec<u8>> {
     ensure!(
         path.symlink_metadata()?.is_file(),
         "Expected a regular JSON file"
@@ -150,7 +245,17 @@ fn read(path: &Path) -> Result<Definition> {
         .take(LIMIT + 1)
         .read_to_end(&mut bytes)?;
     ensure!(bytes.len() as u64 <= LIMIT, "Material exceeds 16 KiB");
-    let def = if let Ok(old) = serde_json::from_slice::<Shelf>(&bytes) {
+    Ok(bytes)
+}
+
+fn read_property(bytes: &[u8]) -> Result<Property> {
+    let property: Property = serde_json::from_slice(bytes)?;
+    property.validate()?;
+    Ok(property)
+}
+
+fn read_material(path: &Path, bytes: &[u8]) -> Result<Definition> {
+    let def = if let Ok(old) = serde_json::from_slice::<Shelf>(bytes) {
         ensure!(
             old.format == "soundlab-material-1",
             "Unknown material format"
@@ -174,38 +279,90 @@ fn read(path: &Path) -> Result<Definition> {
             ..Definition::from_material(&id, base)
         }
     } else {
-        serde_json::from_slice::<Definition>(&bytes)?
+        serde_json::from_slice::<Definition>(bytes)?
     };
     def.validate()?;
     Ok(def)
 }
 
+fn read_folder(dir: &Path, mut add: impl FnMut(&Path, &[u8]) -> Result<String>) -> Result<()> {
+    if !dir.try_exists()? {
+        return Ok(());
+    }
+    for entry in fs::read_dir(dir).with_context(|| dir.display().to_string())? {
+        let path = entry?.path();
+        if path.extension().is_none_or(|ext| ext != "json") {
+            continue;
+        }
+        let id = read(&path)
+            .and_then(|bytes| add(&path, &bytes))
+            .with_context(|| path.display().to_string())?;
+        ensure!(
+            path.file_stem() == Some(id.as_ref()),
+            "{} must be named {id}.json",
+            path.display()
+        );
+    }
+    Ok(())
+}
+
 pub fn load() -> Result<()> {
     let dir = directory()?;
-    let mut entries = BTreeMap::new();
-    if dir.try_exists()? {
-        for entry in fs::read_dir(&dir).with_context(|| dir.display().to_string())? {
-            let path = entry?.path();
-            if path.extension().is_none_or(|ext| ext != "json") {
-                continue;
-            }
-            let def = read(&path).with_context(|| path.display().to_string())?;
-            ensure!(
-                path.file_stem() == Some(def.id.as_ref()),
-                "{} must be named {}.json",
-                path.display(),
-                def.id
-            );
-            entries.insert(def.id.clone(), def);
+    let mut library = Library::default();
+    read_folder(&dir.join("properties"), |_, bytes| {
+        let p = read_property(bytes)?;
+        let id = p.id.clone();
+        library.properties.insert(id.clone(), p);
+        Ok(id)
+    })?;
+    read_folder(&dir, |path, bytes| {
+        let def = read_material(path, bytes)?;
+        let defaults = library.resolve_defaults(&def)?;
+        let id = def.id.clone();
+        if !defaults.is_empty() {
+            library.defaults.insert(id.clone(), defaults);
         }
-    }
+        library.materials.insert(id.clone(), def);
+        Ok(id)
+    })?;
     INSTALLED
-        .set(entries)
+        .set(library)
         .map_err(|_| anyhow::anyhow!("Library already loaded"))
 }
 
 pub(crate) fn custom(id: &str) -> Option<Material> {
-    INSTALLED.get()?.get(id).map(Definition::resolve)
+    INSTALLED.get()?.materials.get(id).map(Definition::resolve)
+}
+
+pub fn property(material: &str, id: &str) -> Option<f64> {
+    INSTALLED
+        .get()?
+        .materials
+        .get(material)?
+        .properties
+        .get(id)
+        .copied()
+}
+
+pub(super) fn setting(material: &str, tool: &str, key: &str) -> Option<f64> {
+    defaults()?.get(material)?.get(tool)?.get(key).copied()
+}
+
+pub fn defaults() -> Option<&'static BTreeMap<String, ContactEdits>> {
+    INSTALLED.get().map(|lib| &lib.defaults)
+}
+
+pub fn catalog() -> serde_json::Value {
+    let Some(lib) = INSTALLED.get() else {
+        return serde_json::json!({});
+    };
+    let values: BTreeMap<_, _> = lib
+        .materials
+        .iter()
+        .filter(|(_, def)| !def.properties.is_empty())
+        .map(|(id, def)| (id, &def.properties))
+        .collect();
+    serde_json::json!({"definitions":lib.properties,"values":values})
 }
 
 pub(super) fn contains(id: &str) -> bool {
@@ -219,13 +376,15 @@ pub fn names() -> Vec<&'static str> {
             INSTALLED
                 .get()
                 .into_iter()
-                .flat_map(|m| m.keys().map(String::as_str)),
+                .flat_map(|m| m.materials.keys().map(String::as_str)),
         )
         .collect()
 }
 
 pub fn command(args: &[String]) -> Result<()> {
+    let library = INSTALLED.get().context("Load materials first")?;
     match args {
+        [cmd] if cmd == "properties" => println!("{}", serde_json::to_string_pretty(&catalog())?),
         [cmd] if cmd == "list" => {
             println!("{}", directory()?.display());
             for id in names() {
@@ -233,7 +392,7 @@ pub fn command(args: &[String]) -> Result<()> {
             }
         }
         [cmd, id] if cmd == "show" => {
-            if let Some(d) = INSTALLED.get().and_then(|m| m.get(id)) {
+            if let Some(d) = INSTALLED.get().and_then(|m| m.materials.get(id)) {
                 println!("{}", serde_json::to_string_pretty(d)?);
             } else {
                 let m = material::builtin(id).context("Unknown material")?;
@@ -244,17 +403,29 @@ pub fn command(args: &[String]) -> Result<()> {
             }
         }
         [cmd, file] if cmd == "check" || cmd == "install" => {
-            let def = read(Path::new(file))?;
-            let data = serde_json::to_vec_pretty(&def)?;
+            let file = Path::new(file);
+            let bytes = read(file)?;
+            let mut dir = directory()?;
+            let (id, data) = if serde_json::from_slice::<serde_json::Value>(&bytes)?["type"]
+                == PROPERTY_FORMAT
+            {
+                let def = read_property(&bytes)?;
+                dir.push("properties");
+                (def.id.clone(), serde_json::to_vec_pretty(&def)?)
+            } else {
+                let def = read_material(file, &bytes)?;
+                library.resolve_defaults(&def)?;
+                (def.id.clone(), serde_json::to_vec_pretty(&def)?)
+            };
+            ensure!(data.len() as u64 <= LIMIT, "Formatted file exceeds 16 KiB");
             if cmd == "check" {
                 println!("{}", String::from_utf8(data)?);
                 return Ok(());
             }
-            let dir = directory()?;
             fs::create_dir_all(&dir)?;
-            let path = dir.join(format!("{}.json", def.id));
+            let path = dir.join(format!("{id}.json"));
             // Publish only complete files, without replacing another install.
-            let tmp = dir.join(format!(".{}.{}.tmp", def.id, std::process::id()));
+            let tmp = dir.join(format!(".{}.{}.tmp", id, std::process::id()));
             let mut out = fs::File::create_new(&tmp)?;
             let result = (|| -> Result<()> {
                 out.write_all(&data)?;
@@ -272,11 +443,13 @@ pub fn command(args: &[String]) -> Result<()> {
             result?;
             println!(
                 "Installed {} in {}. Restart any open Studio or MCP server.",
-                def.id,
+                id,
                 dir.display()
             );
         }
-        _ => bail!("Usage: studio materials list | show ID | check FILE | install FILE"),
+        _ => {
+            bail!("Usage: studio materials list | properties | show ID | check FILE | install FILE")
+        }
     }
     Ok(())
 }

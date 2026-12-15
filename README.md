@@ -23,6 +23,8 @@ Blender and Shaker recalculates how it rings.
 [Install a JSON material](materials/README.md) once and use its name in
 Blender, Studio, HTTP and MCP. Start from a built-in or export a preset
 from Studio’s **My materials**. Adding a material needs no code or rebuild.
+[Define a reusable property](materials/README.md#define-a-property-once)
+such as surface roughness and hear it affect scraping, rolling and footsteps.
 
 ## Where we want to take it
 

@@ -1,0 +1,16 @@
+{
+  "type": "shaker-material-1",
+  "id": "rough-oak",
+  "label": "Rough oak",
+  "license": "Apache-2.0",
+  "source": "Illustrative finish on the built-in oak preset.",
+  "density_kg_m3": 700,
+  "young_gpa": 11,
+  "poisson": 0.3,
+  "loss": 0.03,
+  "contact_young_gpa": 1.2,
+  "restitution": 0.45,
+  "properties": {
+    "surface-roughness": 60
+  }
+}

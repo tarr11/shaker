@@ -343,7 +343,7 @@ fn route(req: &mut Request, s: &mut Studio) -> Result<Reply, String> {
             "/openapi.json" => Ok((JSON, include_bytes!("../../../docs/openapi.json").to_vec(),None)),
             "/library" => Ok((
                 JSON,
-                json!({"controls":soundlab_physics::studio::CONTROLS,"examples":EXAMPLES.iter().filter(|(_, file, _)| Path::new(file).is_file()).map(|item|item.0).collect::<Vec<_>>(),"rooms":words::spaces(),"recipes":library(),"materials":materials::names(),"contacts":STRIKERS})
+                json!({"controls":soundlab_physics::studio::CONTROLS,"examples":EXAMPLES.iter().filter(|(_, file, _)| Path::new(file).is_file()).map(|item|item.0).collect::<Vec<_>>(),"rooms":words::spaces(),"recipes":library(),"materials":materials::names(),"material_defaults":materials::defaults(),"contacts":STRIKERS})
                     .to_string()
                     .into_bytes(),
                 None,

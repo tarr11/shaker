@@ -111,6 +111,7 @@ async function post(path, body, signal) {
 const {
   recipes,
   materials,
+  material_defaults: materialDefaults,
   contacts,
   controls: toolDefinitions,
   rooms: spaces,
@@ -170,7 +171,10 @@ function showTool() {
       min: field.min,
       max: field.max,
       step: field.key === 'seed' ? '1' : 'any',
-      value: recipe.contacts?.[name]?.[field.key] ?? field.default,
+      value:
+        recipe.contacts?.[name]?.[field.key] ??
+        materialDefaults?.[recipe.material]?.[name]?.[field.key] ??
+        field.default,
       title: field.min + '–' + field.max + ' ' + field.unit,
     })
     input.oninput = () => {
@@ -202,6 +206,7 @@ $('heightCm').oninput = () => {
 let materialLabel = ''
 const keys = ['young_gpa', 'density_kg_m3', 'loss']
 function showProperties() {
+  showTool()
   const properties = recipe.properties || presets[recipe.material]
   for (const key of keys) $(key).value = +properties[key].toPrecision(9)
   $('properties').querySelector('summary').textContent = recipe.properties
@@ -614,7 +619,6 @@ function load(r, index, label = 'IMPORTED', entry = null) {
     materialLabel = ''
     recipe = structuredClone(r)
     $('skinMm').value = recipe.facing?.thickness_mm ?? ''
-    showTool()
     showProperties()
     recordedPeaks = null
     $('comparePeaks').hidden = $('peaks').hidden = $('caution').hidden = true

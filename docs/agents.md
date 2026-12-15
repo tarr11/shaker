@@ -10,6 +10,12 @@ See the [JSON library](../materials/README.md) for local installation and
 validation. Restart the worker after an install. Share the material file
 with the recipe so another machine can resolve the same ID.
 
+Check `material_properties.definitions` and `material_properties.values`
+in the full catalog for shared properties. A binding supplies a default
+for one action control. Explicit recipe contacts take precedence. For
+example, compare `polished-oak` and `rough-oak` on a board with striker
+`scrape` and leave `roughness_um` unset to hear the material difference.
+
 ## Add sounds to a game
 
 For game projects, add `--project /path/to/game` to MCP setup. Call `soundlab_discover` first. It reads that directory locally, or the sound folder if no project is set. It never runs the game. Only the agent receives the report, which includes relative paths, handler names, signals and suggested designs. Source stays off the rendering service.

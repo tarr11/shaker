@@ -182,6 +182,7 @@ impl Recipe {
             .get(&self.striker)
             .and_then(|map| map.get(key))
             .copied()
+            .or_else(|| super::materials::setting(&self.material, &self.striker, key))
             .unwrap_or_else(|| default_value(&self.striker, key))
     }
     pub(super) fn impact_tool(&self) -> Result<Striker, String> {

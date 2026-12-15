@@ -65,6 +65,75 @@ For an unlabeled Studio export the file stem supplies the ID. If the label
 conflicts with a built-in, change it first. Use `materials show ID` to export
 the full definition for sharing.
 
+## Define a property once
+
+A [property definition](properties/surface-roughness.json) gives one number
+a meaning, unit and allowed range. For example, the surface roughness of a
+board describes the height variation along its surface in micrometres.
+
+```json
+{
+  "type": "shaker-property-1",
+  "id": "surface-roughness",
+  "description": "Root mean square height of the surface profile.",
+  "unit": "µm",
+  "min": 0.1,
+  "max": 100,
+  "bindings": {
+    "rub": "roughness_um",
+    "scrape": "roughness_um",
+    "roll": "roughness_um",
+    "gait": "roughness_um"
+  }
+}
+```
+
+Each material provides a value under the same ID. For example, add this
+field to a material alongside its six standard values.
+
+```json
+{ "properties": { "surface-roughness": 60 } }
+```
+
+[Polished oak](polished-oak.json) uses 1 µm and [rough oak](rough-oak.json)
+uses 60 µm. Both use the same density, stiffness and damping. Install the
+definition before the two materials.
+
+```sh
+target/release/studio materials install materials/properties/surface-roughness.json
+target/release/studio materials install materials/polished-oak.json
+target/release/studio materials install materials/rough-oak.json
+target/release/studio materials properties
+```
+
+After restarting Studio, render the following design through `POST /v1/render`
+or `soundlab_design`. Change only the material ID for the comparison.
+
+```json
+{"preset":"board","set":{"material":"rough-oak","striker":"scrape","speed":0.35}}
+```
+
+- An optional `bindings` map selects an existing numeric control for each
+  action. The unit must match exactly (use an empty string for a dimensionless
+  control) and the range must fit every binding. See `GET /v1/catalog` or
+  call `soundlab_catalog` with a striker name for keys, limits and units.
+  Random seeds cannot be bound. Bindings contain no executable expressions.
+- A value set directly in a recipe's `contacts` wins over the material.
+  Reset that control to use the material value. Without either, the action
+  keeps its usual default. Values outside the declared range, missing
+  definitions and competing assignments to one control are errors.
+- A definition without bindings stores a value for other models or tools
+  to read. It has no automatic effect on sound. Ordinary impacts, including
+  Blender's current impact renderer, ignore this roughness property.
+- The CLI lists definitions and values with `materials properties`.
+  HTTP and MCP expose the same data in `material_properties` on the catalog.
+  Native Studio extensions can call `studio::materials::property(material, id)`
+  after loading the library.
+- Store definitions in `properties/<id>.json` under the material library.
+  The same ID rules and size limits apply as for material files. Use a fresh
+  ID if the meaning or unit changes. Share the definitions alongside any
+  materials that reference them. Remove dependent materials first.
+
 ## Project libraries
 
 `materials list` prints the folder first. By default it is

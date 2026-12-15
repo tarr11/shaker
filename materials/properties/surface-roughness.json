@@ -1,0 +1,14 @@
+{
+  "type": "shaker-property-1",
+  "id": "surface-roughness",
+  "description": "Root mean square height of the surface profile.",
+  "unit": "µm",
+  "min": 0.1,
+  "max": 100,
+  "bindings": {
+    "rub": "roughness_um",
+    "scrape": "roughness_um",
+    "roll": "roughness_um",
+    "gait": "roughness_um"
+  }
+}

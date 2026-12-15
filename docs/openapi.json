@@ -1312,6 +1312,41 @@
               "type": "string"
             }
           },
+          "material_properties": {
+            "type": "object",
+            "description": "Shared numeric properties. Explicit contact settings override bound material values.",
+            "properties": {
+              "definitions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "properties": {
+                    "type": { "const": "shaker-property-1" },
+                    "id": { "type": "string" },
+                    "description": { "type": "string" },
+                    "unit": { "type": "string" },
+                    "min": { "type": "number" },
+                    "max": { "type": "number" },
+                    "bindings": {
+                      "description": "Map from action name to contact control key.",
+                      "type": "object",
+                      "additionalProperties": { "type": "string" }
+                    }
+                  },
+                  "required": ["type", "id", "description", "unit", "min", "max"]
+                }
+              },
+              "values": {
+                "description": "Property values indexed by material ID, then property ID.",
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": { "type": "number" }
+                }
+              }
+            },
+            "required": ["definitions", "values"]
+          },
           "strikers": {
             "type": "array",
             "items": {
